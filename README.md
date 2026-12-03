@@ -529,7 +529,7 @@ Esquema estructural que define la distribución del contenido, la jerarquía vis
 - **Enlace:** [Ver Wireframes Interactivos](https://devfntxy.github.io/Lumen/Interfaces/wireframes/index.html)
 
 <div align="center">
-  <img src="assets/pantallas/wireframes.png" alt="Wireframes de LUMEN" width="850" />
+  <img src="./assets/modelos/sketches.png" alt="Wireframes de LUMEN" width="850" />
 </div>
 
 ### Diseño en Figma / Prototipo UI
