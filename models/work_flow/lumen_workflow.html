@@ -1,0 +1,2584 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DIMATREK SERVICES / LUMEN — Arquitectura & Workflow de Servicio</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            dimatrek: {
+              bg: '#070d10',
+              sidebar: '#091115',
+              surface: '#0d171c',
+              elevated: '#111e24',
+              mint: '#5ef0c5',
+              mintHover: '#4ee3b5',
+              cyan: '#38bdf8',
+              violet: '#818cf8',
+              amber: '#f59e0b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      /* Variables Modo Claro (Opcional / Impresión) */
+      --bg-canvas: #f3f6f8;
+      --bg-sidebar: #ffffff;
+      --bg-surface: #ffffff;
+      --bg-elevated: #eef3f5;
+      --border-subtle: rgba(15, 23, 42, 0.09);
+      --text-primary: #091316;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --grid-line: rgba(15, 23, 42, 0.045);
+    }
+
+    html.dark {
+      /* Variables Modo Oscuro Petróleo / Obsidiana DIMATREK / LUMEN */
+      --bg-canvas: #070d10;
+      --bg-sidebar: #091115;
+      --bg-surface: #0d171c;
+      --bg-elevated: #111e24;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --grid-line: rgba(94, 240, 197, 0.04);
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    /* Cuadrícula técnica sutil */
+    .tech-grid-bg {
+      background-color: var(--bg-surface);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 26px 26px;
+    }
+
+    /* Hero card estilo Órbita Kids fusionado con paleta DIMATREK */
+    .hero-banner-card {
+      background: linear-gradient(135deg, #0b181d 0%, #0f2127 52%, #091318 100%);
+      border: 1px solid rgba(94, 240, 197, 0.16);
+      box-shadow: 0 20px 45px -20px rgba(0, 0, 0, 0.65);
+    }
+    html:not(.dark) .hero-banner-card {
+      background: linear-gradient(135deg, #ffffff 0%, #f0fdf9 60%, #e6f7f2 100%);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      box-shadow: 0 12px 30px -15px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Variación hero con resplandor sutil de profundidad */
+    .hero-banner-deep {
+      background: radial-gradient(circle at 82% 50%, rgba(94, 240, 197, 0.09) 0%, rgba(56, 189, 248, 0.05) 36%, transparent 70%),
+                  linear-gradient(135deg, #0a151a 0%, #0d1c22 60%, #091216 100%);
+      border: 1px solid rgba(94, 240, 197, 0.16);
+      box-shadow: 0 22px 48px -22px rgba(0, 0, 0, 0.72);
+    }
+    html:not(.dark) .hero-banner-deep {
+      background: linear-gradient(135deg, #ffffff 0%, #f0fdf9 65%, #e0f2fe 100%);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+
+    .panel-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease, background-color 0.25s ease;
+    }
+
+    .panel-elevated {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Item activo del menú lateral estilo Órbita Kids en verde menta */
+    .sidebar-nav-btn {
+      transition: all 0.2s ease;
+      border: 1px solid transparent;
+    }
+    .sidebar-nav-btn.active {
+      background: linear-gradient(90deg, rgba(94, 240, 197, 0.16) 0%, rgba(94, 240, 197, 0.06) 100%);
+      border-color: rgba(94, 240, 197, 0.42);
+      color: #5ef0c5;
+      box-shadow: 0 0 20px -6px rgba(94, 240, 197, 0.35);
+    }
+    html:not(.dark) .sidebar-nav-btn.active {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #047857;
+    }
+
+    /* Estados de nodos activos en el simulador de Workflow */
+    .wf-column-card {
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+    }
+    .wf-column-card.active-mint {
+      border-color: rgba(94, 240, 197, 0.85) !important;
+      box-shadow: 0 0 0 1px rgba(94, 240, 197, 0.3), 0 14px 36px -12px rgba(94, 240, 197, 0.28);
+    }
+    .wf-column-card.active-cyan {
+      border-color: rgba(56, 189, 248, 0.85) !important;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.3), 0 14px 36px -12px rgba(56, 189, 248, 0.28);
+    }
+    .wf-column-card.active-violet {
+      border-color: rgba(129, 140, 248, 0.85) !important;
+      box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.3), 0 14px 36px -12px rgba(129, 140, 248, 0.28);
+    }
+    .wf-column-card.active-amber {
+      border-color: rgba(245, 158, 11, 0.85) !important;
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.3), 0 14px 36px -12px rgba(245, 158, 11, 0.28);
+    }
+
+    /* Puertos de conexión */
+    .node-port {
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      background-color: var(--bg-canvas);
+      border: 2px solid #475569;
+      position: absolute;
+      z-index: 25;
+      transition: all 0.25s ease;
+    }
+    .node-port.glow-mint {
+      border-color: #5ef0c5;
+      background-color: #5ef0c5;
+      box-shadow: 0 0 12px rgba(94, 240, 197, 0.95);
+      transform: scale(1.3);
+    }
+    .node-port.glow-cyan {
+      border-color: #38bdf8;
+      background-color: #38bdf8;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.95);
+      transform: scale(1.3);
+    }
+    .node-port.glow-violet {
+      border-color: #818cf8;
+      background-color: #818cf8;
+      box-shadow: 0 0 12px rgba(129, 140, 248, 0.95);
+      transform: scale(1.3);
+    }
+    .node-port.glow-amber {
+      border-color: #f59e0b;
+      background-color: #f59e0b;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.95);
+      transform: scale(1.3);
+    }
+
+    /* Trazos SVG */
+    .svg-edge-base {
+      fill: none;
+      stroke: rgba(148, 163, 184, 0.25);
+      stroke-width: 1.75;
+    }
+    .svg-edge-active {
+      fill: none;
+      stroke-width: 2.6;
+      stroke-dasharray: 8 5;
+      animation: flowDash 0.95s linear infinite;
+    }
+    @keyframes flowDash {
+      to { stroke-dashoffset: -26; }
+    }
+
+    /* Flotación suave para Unidad M-4 */
+    @keyframes floatUnit {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float-unit {
+      animation: floatUnit 4.2s ease-in-out infinite;
+    }
+
+    /* Modo pantalla completa del workflow */
+    .workflow-fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 60 !important;
+      background-color: var(--bg-canvas) !important;
+      overflow-y: auto !important;
+      padding: 1.5rem !important;
+      margin: 0 !important;
+      max-width: 100% !important;
+    }
+
+    @media print {
+      body { background: #ffffff !important; color: #000000 !important; }
+      .no-print, #app-sidebar { display: none !important; }
+      #main-wrapper { margin-left: 0 !important; }
+      .panel-card, .panel-elevated, .tech-grid-bg, .hero-banner-card {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row selection:bg-[#5ef0c5]/25 selection:text-[#5ef0c5]">
+
+  <!-- ===================================================================== -->
+  <!-- BARRA SUPERIOR MÓVIL (SOLO VISIBLE EN PANTALLAS PEQUEÑAS)             -->
+  <!-- ===================================================================== -->
+  <div class="lg:hidden sticky top-0 z-40 flex items-center justify-between px-4 h-14 border-b border-slate-200 dark:border-white/[0.08] bg-white/95 dark:bg-[#091115]/95 backdrop-blur-md no-print">
+    <div class="flex items-center gap-2.5">
+      <img src="./" alt="Logo Lumen" class="h-7 w-auto object-contain rounded" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
+      <span class="hidden px-2 py-0.5 rounded border border-[#5ef0c5]/40 bg-[#5ef0c5]/10 font-mono text-[11px] font-bold text-[#5ef0c5]">M4</span>
+      <span class="font-mono text-xs font-bold tracking-wider text-slate-900 dark:text-white">DIMATREK / LUMEN</span>
+    </div>
+    <button id="btn-mobile-menu" class="p-2 rounded-lg border border-slate-300 dark:border-white/[0.1] text-slate-700 dark:text-slate-200" aria-label="Abrir menú">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Overlay móvil -->
+  <div id="sidebar-backdrop" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-40 hidden lg:hidden"></div>
+
+  <!-- ===================================================================== -->
+  <!-- SIDEBAR IZQUIERDO FIJO (260px - IDENTIDAD DIMATREK SERVICES / LUMEN)  -->
+  <!-- ===================================================================== -->
+  <aside id="app-sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-[260px] shrink-0 flex flex-col justify-between border-r border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-[#091115] px-4 py-5 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 overflow-y-auto">
+
+    <div class="space-y-5">
+      <!-- BLOQUE DE IDENTIDAD SUPERIOR (LOGO LUMEN / DIMATREK SERVICES) -->
+      <div class="flex flex-col items-center text-center pt-1 pb-4 border-b border-slate-200/70 dark:border-white/[0.07]">
+        <!-- REEMPLAZA AQUÍ EL LOGO PRINCIPAL DEL SIDEBAR (LUMEN / DIMATREK) -->
+        <div class="w-full flex items-center justify-center mb-3">
+          <img
+            src="./"
+            alt="Logo Lumen / Dimatrek Services"
+            class="max-h-16 w-auto object-contain rounded-xl"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          />
+          <!-- Fallback visual SVG técnico estilo Unidad M-4 / Lumen -->
+          <div class="hidden w-20 h-16 rounded-2xl tech-grid-bg border border-[#5ef0c5]/35 items-center justify-center relative shadow-inner">
+            <svg class="w-11 h-11" viewBox="0 0 64 64" fill="none">
+              <rect x="16" y="14" width="32" height="22" rx="4" fill="#132629" stroke="#5ef0c5" stroke-width="2"/>
+              <rect x="22" y="21" width="20" height="7" rx="1.5" fill="#070d10"/>
+              <rect x="25" y="23.5" width="14" height="2.5" rx="1" fill="#5ef0c5"/>
+              <rect x="26" y="8" width="6" height="6" rx="1" fill="#f59e0b"/>
+              <rect x="20" y="39" width="24" height="14" rx="3" fill="#0f1e22" stroke="#38bdf8" stroke-width="1.5"/>
+              <circle cx="32" cy="46" r="2.5" fill="#5ef0c5"/>
+            </svg>
+          </div>
+        </div>
+
+        <h2 class="font-mono text-sm font-bold tracking-wider text-slate-900 dark:text-white">
+          LUMEN
+        </h2>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+          Aventura Isométrica · Unidad M-4
+        </p>
+      </div>
+
+      <!-- MENÚ VERTICAL DE 8 APARTADOS -->
+      <nav class="space-y-1.5" aria-label="Navegación principal">
+        <button data-view="dashboard" class="sidebar-nav-btn active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.04]">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+          </svg>
+          <span>Dashboard</span>
+        </button>
+
+        <button data-view="workflow" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.04]">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M6 9v3a3 3 0 0 0 3 3h6a3 3 0 0 1 3 3"/>
+          </svg>
+          <span>Workflow</span>
+        </button>
+
+        <button data-view="game" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.04]">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+          </svg>
+          <span>Juego Isométrico</span>
+        </button>
+
+        <button data-view="backend" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.04]">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>
+          </svg>
+          <span>Backend y API</span>
+        </button>
+
+        <button data-view="control" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.04]">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+          </svg>
+          <span>Panel de Control</span>
+        </button>
+
+        <button data-view="database" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.04]">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+          </svg>
+          <span>Base de datos</span>
+        </button>
+
+        <button data-view="infra" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.04]">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="3"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><line x1="14.1" y1="9.9" x2="17.6" y2="6.4"/><line x1="6.4" y1="17.6" x2="9.9" y2="14.1"/><line x1="6.4" y1="6.4" x2="9.9" y2="9.9"/><line x1="14.1" y1="14.1" x2="17.6" y2="17.6"/>
+          </svg>
+          <span>Infraestructura</span>
+        </button>
+
+        <button data-view="docs" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.04]">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+          </svg>
+          <span>Documentación</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- PIE DEL SIDEBAR CON NOTA TÉCNICA Y SELECTOR DE TEMA -->
+    <div class="pt-4 mt-4 border-t border-slate-200/70 dark:border-white/[0.07] space-y-3">
+      <p class="text-[11px] leading-relaxed text-slate-500 dark:text-slate-500">
+        Flujo demostrativo basado en arquitectura de Lumen. Las conexiones reflejan el estado técnico del repositorio.
+      </p>
+
+      <button id="btn-theme-toggle" class="w-full py-2 px-3 rounded-lg border border-slate-300 dark:border-white/[0.09] bg-slate-100 dark:bg-[#0d171c] hover:border-[#5ef0c5]/40 text-xs font-mono text-slate-700 dark:text-slate-300 flex items-center justify-between transition-all no-print">
+        <span class="flex items-center gap-2">
+          <span id="theme-dot" class="w-2 h-2 rounded-full bg-[#5ef0c5]"></span>
+          <span id="theme-label">Modo Oscuro</span>
+        </span>
+        <span class="text-[10px] text-slate-500">ALT</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- ÁREA PRINCIPAL (CONTENIDO DINÁMICO)                                   -->
+  <!-- ===================================================================== -->
+  <div id="main-wrapper" class="flex-1 min-w-0 flex flex-col">
+
+    <div id="main-container" class="max-w-[1440px] w-full mx-auto px-4 sm:px-7 py-5 sm:py-6 space-y-5">
+
+      <!-- ================================================================= -->
+      <!-- CABECERA SUPERIOR CON 2 LOGOS DEDICADOS (LUMEN + DIMATREK SERVICES)-->
+      <!-- ================================================================= -->
+      <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-slate-200/60 dark:border-white/[0.06]">
+        <!-- Izquierda: Logo 1 (LUMEN) + Eyebrow + Título Dinámico + Subtítulo -->
+        <div class="flex items-start sm:items-center gap-4">
+          <!-- REEMPLAZA AQUÍ EL LOGO DE LUMEN -->
+          <div class="shrink-0">
+            <img
+              src="./"
+              alt="Logo Lumen"
+              class="h-14 w-auto object-contain rounded-xl"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <!-- Fallback SVG Emblema Lumen / Unidad M-4 -->
+            <div class="hidden w-14 h-14 rounded-xl tech-grid-bg border border-[#5ef0c5]/40 items-center justify-center relative shadow-inner" title="Espacio para Logo de Lumen (src='./')">
+              <svg class="w-8 h-8" viewBox="0 0 48 48" fill="none">
+                <rect x="10" y="10" width="28" height="20" rx="4" fill="#0d1e22" stroke="#5ef0c5" stroke-width="2"/>
+                <rect x="15" y="17" width="18" height="5" rx="1.5" fill="#5ef0c5"/>
+                <rect x="18" y="33" width="12" height="5" rx="1.5" fill="#38bdf8"/>
+              </svg>
+            </div>
+          </div>
+
+          <div>
+            <div id="header-eyebrow" class="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-700 dark:text-[#5ef0c5]">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#5ef0c5]"></span>
+              <span>DIMATREK SERVICES · PLATAFORMA LUMEN</span>
+            </div>
+            <h1 id="header-view-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white mt-0.5">
+              Dashboard
+            </h1>
+            <p id="header-view-subtitle" class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5">
+              Resumen de la plataforma, sus componentes y el estado técnico del proyecto.
+            </p>
+          </div>
+        </div>
+
+        <!-- Derecha: Chips informativos (en Workflow) + Logo 2 (DIMATREK SERVICES) + Imprimir -->
+        <div class="flex flex-wrap items-center gap-3 self-end md:self-center">
+          <!-- Pills dinámicas visibles en vista Workflow como en captura de referencia -->
+          <div id="workflow-header-badges" class="hidden xl:flex items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-mono text-[10px] font-semibold panel-card border-[#5ef0c5]/30 text-emerald-700 dark:text-[#5ef0c5]">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#5ef0c5]"></span>
+              SIMULACIÓN DE FLUJO
+            </span>
+            <span class="px-2.5 py-1 rounded-full font-mono text-[10px] panel-card text-slate-500 dark:text-slate-400">
+              10 ETAPAS
+            </span>
+            <span class="px-2.5 py-1 rounded-full font-mono text-[10px] panel-card text-slate-500 dark:text-slate-400">
+              REST · POSTGRESQL
+            </span>
+          </div>
+
+          <!-- REEMPLAZA AQUÍ EL LOGO DE DIMATREK SERVICES -->
+          <div class="flex items-center">
+            <img
+              src="./"
+              alt="Logo Dimatrek Services"
+              class="h-12 w-auto object-contain rounded-xl"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <!-- Fallback SVG Corporativo Dimatrek Services -->
+            <div class="hidden items-center gap-2.5 px-3.5 py-2 rounded-xl panel-card border-white/[0.12]" title="Espacio para Logo de Dimatrek Services (src='./')">
+              <svg class="w-5 h-5 text-[#5ef0c5]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/>
+                <line x1="12" y1="22" x2="12" y2="15.5"/>
+                <polyline points="22 8.5 12 15.5 2 8.5"/>
+              </svg>
+              <div class="leading-none text-left">
+                <span class="block font-mono text-[11px] font-bold tracking-wider text-slate-900 dark:text-white">DIMATREK</span>
+                <span class="block font-mono text-[9px] tracking-[0.18em] text-[#5ef0c5] mt-0.5">SERVICES</span>
+              </div>
+            </div>
+          </div>
+
+          <button id="btn-print" class="px-3 py-2 rounded-xl text-xs font-mono font-medium panel-card hover:border-[#5ef0c5]/50 text-slate-700 dark:text-slate-200 transition-all no-print">
+            Imprimir
+          </button>
+        </div>
+      </header>
+
+      <!-- ================================================================= -->
+      <!-- VISTA 1: DASHBOARD                                                -->
+      <!-- ================================================================= -->
+      <section id="view-dashboard" class="view-section space-y-5">
+
+        <!-- 1. TARJETA HERO BANNER PRINCIPAL -->
+        <div class="hero-banner-card rounded-2xl p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center relative overflow-hidden">
+          <!-- Columna izquierda -->
+          <div class="lg:col-span-7 space-y-4 z-10">
+            <div class="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-700 dark:text-[#5ef0c5]">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#5ef0c5]"></span>
+              <span>EXPLORACIÓN · REPARACIÓN · MEMORIA</span>
+            </div>
+
+            <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.12]">
+              Reparar el mundo. <span class="text-emerald-600 dark:text-[#5ef0c5]">Recordar por qué.</span>
+            </h2>
+
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed max-w-2xl">
+              Lumen propone una aventura isométrica donde la Unidad M-4 explora una metrópolis robótica abandonada. Este panel resume los módulos de arquitectura, el flujo de datos y el estado de integración de cada componente.
+            </p>
+
+            <div class="pt-1 no-print">
+              <button id="btn-open-workflow" class="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#5ef0c5] hover:bg-[#4ee3b5] text-[#070d10] shadow-lg shadow-[#5ef0c5]/20 transition-all">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                </svg>
+                <span>Abrir simulador de workflow</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Columna derecha: Arte Isométrico de Unidad M-4 sobre plataforma orbital -->
+          <div class="lg:col-span-5 z-10">
+            <div class="tech-grid-bg rounded-xl border border-slate-300/70 dark:border-white/[0.1] p-4 flex flex-col items-center justify-between relative min-h-[215px]">
+              <div class="w-full flex items-center justify-between text-[10px] font-mono">
+                <span class="text-slate-500">MOTOR 3D · ISOMÉTRICO</span>
+                <span class="px-2 py-0.5 rounded-full bg-[#5ef0c5]/10 text-emerald-700 dark:text-[#5ef0c5] border border-[#5ef0c5]/30">
+                  M-4 · ACTIVO
+                </span>
+              </div>
+
+              <!-- SVG Isométrico Unidad M-4 -->
+              <div class="animate-float-unit my-2">
+                <svg class="w-44 h-32" viewBox="0 0 220 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <ellipse cx="110" cy="142" rx="76" ry="18" fill="#5ef0c5" fill-opacity="0.1" stroke="#5ef0c5" stroke-opacity="0.4" stroke-width="1.2"/>
+                  <ellipse cx="110" cy="142" rx="48" ry="11" fill="none" stroke="#5ef0c5" stroke-opacity="0.7" stroke-width="1"/>
+                  <rect x="86" y="110" width="16" height="25" rx="2" fill="#1b2f32" stroke="#5ef0c5" stroke-opacity="0.4"/>
+                  <rect x="118" y="110" width="16" height="25" rx="2" fill="#1b2f32" stroke="#5ef0c5" stroke-opacity="0.4"/>
+                  <rect x="91" y="118" width="6" height="4" fill="#5ef0c5"/>
+                  <rect x="123" y="118" width="6" height="4" fill="#5ef0c5"/>
+                  <rect x="78" y="64" width="64" height="48" rx="4" fill="#122124" stroke="#5ef0c5" stroke-opacity="0.65" stroke-width="1.5"/>
+                  <rect x="90" y="74" width="40" height="15" rx="2" fill="#070d10" stroke="#38bdf8" stroke-opacity="0.5"/>
+                  <rect x="97" y="80" width="26" height="3.5" rx="1" fill="#5ef0c5"/>
+                  <rect x="103" y="95" width="14" height="8" rx="1.5" fill="#f59e0b" fill-opacity="0.9"/>
+                  <rect x="63" y="68" width="12" height="34" rx="3" fill="#1a2c2f" stroke="#5ef0c5" stroke-opacity="0.35"/>
+                  <rect x="145" y="68" width="12" height="34" rx="3" fill="#1a2c2f" stroke="#5ef0c5" stroke-opacity="0.35"/>
+                  <rect x="82" y="20" width="56" height="38" rx="4" fill="#21373a" stroke="#5ef0c5" stroke-opacity="0.7" stroke-width="1.5"/>
+                  <rect x="90" y="30" width="40" height="16" rx="2" fill="#060c0e"/>
+                  <rect x="96" y="36" width="28" height="4" rx="1" fill="#5ef0c5"/>
+                  <rect x="96" y="10" width="10" height="10" rx="1.5" fill="#f59e0b"/>
+                </svg>
+              </div>
+
+              <div class="w-full text-center font-mono text-[10px] font-bold tracking-widest text-slate-600 dark:text-slate-300">
+                UNIDAD M-4 · MOTOR ISOMÉTRICO
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. FILA DE 4 TARJETAS KPI CON BORDE IZQUIERDO DE COLOR -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="panel-card rounded-xl p-4 border-l-[3px] border-l-[#5ef0c5]">
+            <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500">MOTOR DE JUEGO</span>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white mt-1">Unity · C# / WebGL</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Exploración isométrica M-4</p>
+          </div>
+
+          <div class="panel-card rounded-xl p-4 border-l-[3px] border-l-[#818cf8]">
+            <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500">SERVICIOS</span>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white mt-1">FastAPI · Python</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Telemetría y estado de mundo</p>
+          </div>
+
+          <div class="panel-card rounded-xl p-4 border-l-[3px] border-l-[#38bdf8]">
+            <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500">PANEL DE CONTROL</span>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white mt-1">React · Vite SPA</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Consola de diagnóstico y lore</p>
+          </div>
+
+          <div class="panel-card rounded-xl p-4 border-l-[3px] border-l-[#f59e0b]">
+            <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500">PERSISTENCIA</span>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white mt-1">PostgreSQL · Redis</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Progreso y memoria narrativa</p>
+          </div>
+        </div>
+
+        <!-- 3. SECCIÓN "COMPONENTES DEL PROYECTO" -->
+        <div class="space-y-3 pt-1">
+          <h3 class="font-mono text-xs font-bold uppercase tracking-[0.16em] text-emerald-700 dark:text-[#5ef0c5]">
+            COMPONENTES DEL PROYECTO
+          </h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div data-jump="game" class="component-card cursor-pointer panel-card rounded-xl p-5 hover:border-[#5ef0c5]/45 flex flex-col justify-between space-y-4">
+              <div class="flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-[#5ef0c5]/12 border border-[#5ef0c5]/30 flex items-center justify-center text-emerald-700 dark:text-[#5ef0c5] shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                  </svg>
+                </div>
+                <div>
+                  <h4 class="text-sm font-bold text-slate-900 dark:text-white">Juego Isométrico</h4>
+                  <span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-full font-mono text-[10px] font-semibold border border-[#5ef0c5]/35 bg-[#5ef0c5]/10 text-emerald-700 dark:text-[#5ef0c5]">
+                    PROTOTIPO DOCUMENTADO
+                  </span>
+                </div>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Exploración isométrica, distritos robóticos, puzles de reparación y narrativa ambiental de M-4.
+              </p>
+            </div>
+
+            <div data-jump="backend" class="component-card cursor-pointer panel-card rounded-xl p-5 hover:border-[#818cf8]/45 flex flex-col justify-between space-y-4">
+              <div class="flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-[#818cf8]/12 border border-[#818cf8]/30 flex items-center justify-center text-indigo-600 dark:text-[#818cf8] shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                  </svg>
+                </div>
+                <div>
+                  <h4 class="text-sm font-bold text-slate-900 dark:text-white">Backend y API</h4>
+                  <span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-full font-mono text-[10px] font-semibold border border-[#818cf8]/35 bg-[#818cf8]/10 text-indigo-600 dark:text-[#818cf8]">
+                    ARQUITECTURA PREVISTA
+                  </span>
+                </div>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Servicios REST y WebSockets previstos para validar reparaciones, telemetría y desbloqueo de memorias.
+              </p>
+            </div>
+
+            <div data-jump="control" class="component-card cursor-pointer panel-card rounded-xl p-5 hover:border-[#38bdf8]/45 flex flex-col justify-between space-y-4">
+              <div class="flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-[#38bdf8]/12 border border-[#38bdf8]/30 flex items-center justify-center text-sky-600 dark:text-[#38bdf8] shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                    <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+                  </svg>
+                </div>
+                <div>
+                  <h4 class="text-sm font-bold text-slate-900 dark:text-white">Panel de Control</h4>
+                  <span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-full font-mono text-[10px] font-semibold border border-[#38bdf8]/35 bg-[#38bdf8]/10 text-sky-600 dark:text-[#38bdf8]">
+                    WIREFRAMES
+                  </span>
+                </div>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Interfaz web de monitoreo para visualizar métricas de restauración, telemetría y gestión de lore.
+              </p>
+            </div>
+
+            <div data-jump="database" class="component-card cursor-pointer panel-card rounded-xl p-5 hover:border-[#f59e0b]/45 flex flex-col justify-between space-y-4">
+              <div class="flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-[#f59e0b]/12 border border-[#f59e0b]/30 flex items-center justify-center text-amber-600 dark:text-[#f59e0b] shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                    <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+                  </svg>
+                </div>
+                <div>
+                  <h4 class="text-sm font-bold text-slate-900 dark:text-white">Datos e Infraestructura</h4>
+                  <span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-full font-mono text-[10px] font-semibold border border-[#f59e0b]/35 bg-[#f59e0b]/10 text-amber-600 dark:text-[#f59e0b]">
+                    MODELO PROPUESTO
+                  </span>
+                </div>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Persistencia relacional en PostgreSQL, caché Redis y despliegue contenedorizado Docker.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. BARRA INFERIOR DE "ESTADO GENERAL" -->
+        <div class="panel-card rounded-xl px-4 py-3 flex flex-wrap items-center gap-3">
+          <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            ESTADO GENERAL
+          </span>
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full font-mono text-[11px] border border-[#5ef0c5]/30 bg-[#5ef0c5]/10 text-emerald-700 dark:text-[#5ef0c5]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#5ef0c5]"></span>
+            Prototipos y arquitectura de Lumen documentados
+          </span>
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full font-mono text-[11px] border border-[#f59e0b]/30 bg-[#f59e0b]/10 text-amber-700 dark:text-[#f59e0b]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#f59e0b]"></span>
+            Simulador interactivo de 10 etapas operativo
+          </span>
+        </div>
+
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- VISTA 2: WORKFLOW (AMPLIADO, 3 COLUMNAS DETALLADAS + 10 ETAPAS)   -->
+      <!-- ================================================================= -->
+      <section id="view-workflow" class="view-section hidden space-y-5">
+
+        <!-- 1. FILA SUPERIOR DE 4 TARJETAS KPI (ESTILO CAPTURA WORKFLOW) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+          <div class="panel-card rounded-xl p-3.5 border-l-[3px] border-l-[#f59e0b] flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-[#f59e0b]/12 border border-[#f59e0b]/30 flex items-center justify-center text-[#f59e0b] shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+            </div>
+            <div>
+              <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500">ETAPAS</span>
+              <h4 class="text-sm font-bold text-slate-900 dark:text-white">10 pasos del proceso</h4>
+              <p class="text-[11px] text-slate-500">Recorrido de una reparación</p>
+            </div>
+          </div>
+
+          <div class="panel-card rounded-xl p-3.5 border-l-[3px] border-l-[#5ef0c5] flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-[#5ef0c5]/12 border border-[#5ef0c5]/30 flex items-center justify-center text-[#5ef0c5] shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+            </div>
+            <div>
+              <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500">MOTOR ISOMÉTRICO</span>
+              <h4 class="text-sm font-bold text-slate-900 dark:text-white">Unity · C# / WebGL</h4>
+              <p class="text-[11px] text-slate-500">Experiencia de la Unidad M-4</p>
+            </div>
+          </div>
+
+          <div class="panel-card rounded-xl p-3.5 border-l-[3px] border-l-[#38bdf8] flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-[#38bdf8]/12 border border-[#38bdf8]/30 flex items-center justify-center text-[#38bdf8] shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            </div>
+            <div>
+              <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500">PANEL DE CONTROL</span>
+              <h4 class="text-sm font-bold text-slate-900 dark:text-white">React · Vite SPA</h4>
+              <p class="text-[11px] text-slate-500">Telemetría y editor de lore</p>
+            </div>
+          </div>
+
+          <div class="panel-card rounded-xl p-3.5 border-l-[3px] border-l-[#818cf8] flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-[#818cf8]/12 border border-[#818cf8]/30 flex items-center justify-center text-[#818cf8] shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+            </div>
+            <div>
+              <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500">SERVICIOS Y DATOS</span>
+              <h4 class="text-sm font-bold text-slate-900 dark:text-white">FastAPI · PostgreSQL</h4>
+              <p class="text-[11px] text-slate-500">Arquitectura de persistencia</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. GRAN CONTENEDOR: FLUJO DE DATOS EN TIEMPO REAL (3 COLUMNAS AMPLIAS) -->
+        <div class="panel-card rounded-2xl p-4 sm:p-6 space-y-4">
+          <!-- Cabecera superior del lienzo -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200/70 dark:border-white/[0.07]">
+            <div class="flex items-center gap-2.5">
+              <span class="font-mono text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+                FLUJO DE DATOS EN TIEMPO REAL
+              </span>
+              <span class="text-xs text-slate-500 hidden sm:inline">
+                Recorrido simulado · sin llamadas a servidores externos
+              </span>
+            </div>
+            <span class="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold text-amber-600 dark:text-[#f59e0b]">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#f59e0b]"></span>
+              NO OPERATIVO · DEMOSTRACIÓN TÉCNICA
+            </span>
+          </div>
+
+          <!-- Lienzo con SVG overlay dinámico y 3 columnas arquitectónicas -->
+          <div id="diagram-canvas" class="tech-grid-bg rounded-xl border border-slate-300/70 dark:border-white/[0.08] p-4 sm:p-6 relative overflow-hidden min-h-[500px] flex flex-col justify-between">
+
+            <!-- Capa SVG dinámica de curvas Bézier -->
+            <svg id="workflow-svg" class="hidden xl:block absolute inset-0 w-full h-full pointer-events-none z-10">
+              <defs>
+                <marker id="mk-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="rgba(148,163,184,0.45)"/>
+                </marker>
+                <marker id="mk-mint" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#5ef0c5"/>
+                </marker>
+                <marker id="mk-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#38bdf8"/>
+                </marker>
+                <marker id="mk-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#818cf8"/>
+                </marker>
+                <marker id="mk-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#f59e0b"/>
+                </marker>
+              </defs>
+              <g id="svg-edges-layer"></g>
+              <g id="svg-packet" class="opacity-0 transition-opacity duration-200">
+                <circle id="pkt-ring" r="10" fill="#5ef0c5" fill-opacity="0.3"></circle>
+                <circle id="pkt-dot" r="5" fill="#5ef0c5"></circle>
+              </g>
+            </svg>
+
+            <!-- CUADRÍCULA DE 3 COLUMNAS PRINCIPALES -->
+            <div class="relative z-20 grid grid-cols-1 xl:grid-cols-12 gap-7 items-stretch my-auto">
+
+              <!-- =========================================================== -->
+              <!-- COLUMNA 1: CLIENTE ISOMÉTRICO (UNIDAD M-4) - VERDE MENTA    -->
+              <!-- =========================================================== -->
+              <div id="col-client" class="xl:col-span-4 wf-column-card rounded-2xl border-2 border-[#5ef0c5]/45 bg-[#081316]/90 dark:bg-[#081316]/90 bg-white p-4 sm:p-5 flex flex-col justify-between space-y-4 relative">
+                <!-- Puertos derechos hacia Backend -->
+                <span id="p-client-out1" class="node-port hidden xl:block" style="right:-6px; top:24%;"></span>
+                <span id="p-client-out2" class="node-port hidden xl:block" style="right:-6px; top:48%;"></span>
+                <span id="p-client-in" class="node-port hidden xl:block" style="right:-6px; top:76%;"></span>
+
+                <div class="space-y-3">
+                  <!-- Header tarjeta columna 1 -->
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                      <div class="w-8 h-8 rounded-lg bg-[#5ef0c5]/15 border border-[#5ef0c5]/40 flex items-center justify-center text-[#5ef0c5]">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                      </div>
+                      <div>
+                        <h4 class="font-mono text-xs font-bold uppercase tracking-wide text-slate-900 dark:text-white">
+                          CLIENTE ISOMÉTRICO M-4
+                        </h4>
+                        <p class="text-[11px] text-slate-500">Unity / C# · Aventura de reparación</p>
+                      </div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded font-mono text-[9px] font-bold border border-[#5ef0c5]/40 bg-[#5ef0c5]/10 text-[#5ef0c5]">
+                      PROTOTIPO
+                    </span>
+                  </div>
+
+                  <!-- Sub-bloque: Sesión del jugador -->
+                  <div class="panel-elevated rounded-xl p-3 flex items-center justify-between">
+                    <div>
+                      <span class="block text-xs font-bold text-slate-900 dark:text-white">Sesión de la Unidad M-4</span>
+                      <span class="block text-[11px] text-slate-500">Exploración isométrica y diagnóstico</span>
+                    </div>
+                    <span class="font-mono text-[10px] font-bold text-[#5ef0c5]">3D / 60FPS</span>
+                  </div>
+
+                  <!-- Sub-fila 2 columnas: Distrito / Nodo -->
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <div class="panel-elevated rounded-xl p-2.5">
+                      <span class="block font-mono text-[9px] uppercase text-slate-500">EXPLORACIÓN</span>
+                      <span class="block text-xs font-semibold text-slate-900 dark:text-slate-200 mt-0.5">Distrito Industrial</span>
+                    </div>
+                    <div class="panel-elevated rounded-xl p-2.5">
+                      <span class="block font-mono text-[9px] uppercase text-slate-500">OBJETIVO</span>
+                      <span class="block text-xs font-semibold text-slate-900 dark:text-slate-200 mt-0.5">Reactor Sector 04</span>
+                    </div>
+                  </div>
+
+                  <!-- Widget interactivo de circuito de reparación (Reemplaza suma matemática) -->
+                  <div class="rounded-xl border border-[#5ef0c5]/30 bg-[#060e11] p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                      <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        PUZLE DE CIRCUITO · NODO-04
+                      </span>
+                      <span id="wf-circuit-badge" class="font-mono text-[10px] text-[#5ef0c5]">FRECUENCIA: 48Hz</span>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="font-mono text-base font-extrabold text-white tracking-wider">
+                        NÚCLEO <span class="text-[#5ef0c5]">[A-04]</span> → <span id="wf-circuit-target" class="text-[#f59e0b]">?</span>
+                      </div>
+                      <div class="flex items-center gap-1.5">
+                        <button type="button" data-freq="48Hz" class="wf-freq-btn px-2.5 py-1 rounded font-mono text-xs font-bold border border-[#5ef0c5] bg-[#5ef0c5]/20 text-[#5ef0c5]">
+                          48Hz
+                        </button>
+                        <button type="button" data-freq="60Hz" class="wf-freq-btn px-2.5 py-1 rounded font-mono text-xs font-bold border border-white/15 bg-white/5 text-slate-400 hover:text-white">
+                          60Hz
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="space-y-1">
+                      <div class="flex justify-between font-mono text-[10px] text-slate-400">
+                        <span>Integridad de restauración</span>
+                        <span id="wf-progress-text" class="text-[#5ef0c5]">70% ✓</span>
+                      </div>
+                      <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                        <div id="wf-progress-bar" class="h-full bg-[#5ef0c5] transition-all duration-300" style="width: 70%;"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Píldoras inferiores de la columna 1 -->
+                <div class="space-y-2 pt-1">
+                  <div class="flex flex-wrap gap-1.5">
+                    <span class="px-2.5 py-1 rounded-full font-mono text-[10px] panel-elevated text-slate-400">Renderizado visual</span>
+                    <span class="px-2.5 py-1 rounded-full font-mono text-[10px] panel-elevated text-slate-400">Audio reactivo</span>
+                    <span class="px-2.5 py-1 rounded-full font-mono text-[10px] panel-elevated text-slate-400">Memorias / Lore</span>
+                  </div>
+                  <p class="text-[10px] text-slate-500">
+                    Mecánicas de reparación y recuerdos desbloqueables en la unidad M-4.
+                  </p>
+                </div>
+              </div>
+
+              <!-- =========================================================== -->
+              <!-- COLUMNA 2: SERVICIOS Y PANEL DE CONTROL (2 TARJETAS)        -->
+              <!-- =========================================================== -->
+              <div id="col-services" class="xl:col-span-4 wf-column-card rounded-2xl border-2 border-[#818cf8]/45 bg-[#090f18]/90 dark:bg-[#090f18]/90 bg-white p-4 sm:p-5 flex flex-col justify-between space-y-4 relative">
+                <!-- Puertos izquierdos (hacia/desde Cliente) -->
+                <span id="p-srv-in1" class="node-port hidden xl:block" style="left:-6px; top:24%;"></span>
+                <span id="p-srv-in2" class="node-port hidden xl:block" style="left:-6px; top:48%;"></span>
+                <span id="p-srv-out" class="node-port hidden xl:block" style="left:-6px; top:76%;"></span>
+                <!-- Puertos derechos (hacia/desde Base de Datos) -->
+                <span id="p-srv-db-out" class="node-port hidden xl:block" style="right:-6px; top:28%;"></span>
+                <span id="p-srv-db-in" class="node-port hidden xl:block" style="right:-6px; top:44%;"></span>
+
+                <div class="flex items-center justify-between">
+                  <div>
+                    <h4 class="font-mono text-xs font-bold uppercase tracking-wide text-slate-900 dark:text-white">
+                      SERVICIOS Y SUPERVISIÓN
+                    </h4>
+                    <p class="text-[11px] text-slate-500">Dos componentes · responsabilidades separadas</p>
+                  </div>
+                  <span class="px-2 py-0.5 rounded font-mono text-[9px] font-bold border border-[#818cf8]/40 bg-[#818cf8]/10 text-[#818cf8]">
+                    PROPUESTOS
+                  </span>
+                </div>
+
+                <!-- Sub-tarjeta Superior: BACKEND Y API REST -->
+                <div id="subcard-backend" class="rounded-xl border border-[#818cf8]/35 bg-[#0b1320] p-3.5 space-y-3">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                      <span class="w-6 h-6 rounded-md bg-[#818cf8]/20 text-[#818cf8] flex items-center justify-center font-mono text-xs font-bold">API</span>
+                      <div>
+                        <h5 class="font-mono text-[11px] font-bold text-white">BACKEND Y API REST</h5>
+                        <p class="text-[10px] text-slate-400">FastAPI / Python · arquitectura prevista</p>
+                      </div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded font-mono text-[9px] border border-white/15 text-slate-300">REST / WSS</span>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono text-[10px]">
+                    <div class="px-2.5 py-1.5 rounded-lg bg-white/[0.03] border border-white/[0.07] text-slate-300 flex items-center gap-1.5">
+                      <span class="w-1.5 h-1.5 rounded-full bg-[#5ef0c5]"></span> Recibir telemetría M-4
+                    </div>
+                    <div class="px-2.5 py-1.5 rounded-lg bg-white/[0.03] border border-white/[0.07] text-slate-300 flex items-center gap-1.5">
+                      <span class="w-1.5 h-1.5 rounded-full bg-[#38bdf8]"></span> Validar circuito reparado
+                    </div>
+                    <div class="px-2.5 py-1.5 rounded-lg bg-white/[0.03] border border-white/[0.07] text-slate-300 flex items-center gap-1.5">
+                      <span class="w-1.5 h-1.5 rounded-full bg-[#818cf8]"></span> Consultar catálogo lore
+                    </div>
+                    <div class="px-2.5 py-1.5 rounded-lg bg-white/[0.03] border border-white/[0.07] text-slate-300 flex items-center gap-1.5">
+                      <span class="w-1.5 h-1.5 rounded-full bg-[#f59e0b]"></span> Desbloquear recuerdo
+                    </div>
+                    <div class="px-2.5 py-1.5 rounded-lg bg-white/[0.03] border border-white/[0.07] text-slate-300 flex items-center gap-1.5">
+                      <span class="w-1.5 h-1.5 rounded-full bg-[#5ef0c5]"></span> Procesar energía sector
+                    </div>
+                    <div class="px-2.5 py-1.5 rounded-lg bg-white/[0.03] border border-white/[0.07] text-slate-300 flex items-center gap-1.5">
+                      <span class="w-1.5 h-1.5 rounded-full bg-[#38bdf8]"></span> Actualizar progreso
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Conector visual interno entre API y Panel -->
+                <div class="flex items-center justify-center gap-6 py-0.5 text-[10px] font-mono text-slate-500">
+                  <span>⇅ JSON / WSS TELEMETRY</span>
+                </div>
+
+                <!-- Sub-tarjeta Inferior: PANEL DE CONTROL WEB -->
+                <div id="subcard-panel" class="rounded-xl border border-[#38bdf8]/35 bg-[#0b151e] p-3.5 space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                      <span class="w-6 h-6 rounded-md bg-[#38bdf8]/20 text-[#38bdf8] flex items-center justify-center font-mono text-xs font-bold">UI</span>
+                      <div>
+                        <h5 class="font-mono text-[11px] font-bold text-white">PANEL DE CONTROL WEB</h5>
+                        <p class="text-[10px] text-slate-400">React / Vite · wireframes documentados</p>
+                      </div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded font-mono text-[9px] border border-[#38bdf8]/30 text-[#38bdf8]">DISEÑO</span>
+                  </div>
+
+                  <div class="flex flex-wrap gap-1.5 font-mono text-[10px]">
+                    <span class="px-2 py-1 rounded bg-white/[0.04] border border-white/[0.08] text-slate-300">Sectores</span>
+                    <span class="px-2 py-1 rounded bg-white/[0.04] border border-white/[0.08] text-slate-300">Unidades M-4</span>
+                    <span class="px-2 py-1 rounded bg-white/[0.04] border border-white/[0.08] text-slate-300">Reparaciones</span>
+                    <span class="px-2 py-1 rounded bg-white/[0.04] border border-white/[0.08] text-slate-300">Memorias</span>
+                    <span class="px-2 py-1 rounded bg-white/[0.04] border border-white/[0.08] text-slate-300">Telemetría</span>
+                  </div>
+                  <p class="text-[10px] text-slate-500">
+                    Consultas previstas mediante FastAPI para supervisar el estado de la metrópolis.
+                  </p>
+                </div>
+              </div>
+
+              <!-- =========================================================== -->
+              <!-- COLUMNA 3: PERSISTENCIA Y DATOS (POSTGRESQL) - ÁMBAR        -->
+              <!-- =========================================================== -->
+              <div id="col-db" class="xl:col-span-4 wf-column-card rounded-2xl border-2 border-[#f59e0b]/45 bg-[#12100a]/90 dark:bg-[#12100a]/90 bg-white p-4 sm:p-5 flex flex-col justify-between space-y-4 relative">
+                <!-- Puertos izquierdos hacia/desde Backend -->
+                <span id="p-db-in" class="node-port hidden xl:block" style="left:-6px; top:28%;"></span>
+                <span id="p-db-out" class="node-port hidden xl:block" style="left:-6px; top:44%;"></span>
+
+                <div class="space-y-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                      <div class="w-8 h-8 rounded-lg bg-[#f59e0b]/15 border border-[#f59e0b]/40 flex items-center justify-center text-[#f59e0b]">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                      </div>
+                      <div>
+                        <h4 class="font-mono text-xs font-bold uppercase tracking-wide text-slate-900 dark:text-white">
+                          PERSISTENCIA Y DATOS
+                        </h4>
+                        <p class="text-[11px] text-slate-500">Acceso vía FastAPI · PostgreSQL previsto</p>
+                      </div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded font-mono text-[9px] font-bold border border-[#f59e0b]/40 bg-[#f59e0b]/10 text-[#f59e0b]">
+                      PROPUESTO
+                    </span>
+                  </div>
+
+                  <div class="rounded-xl border border-[#f59e0b]/30 bg-[#17130b] p-3.5 space-y-2.5">
+                    <div>
+                      <h5 class="font-mono text-xs font-bold text-[#f59e0b]">PostgreSQL · Esquema del mundo</h5>
+                      <p class="text-[10px] text-slate-400">Consulta y guardado de estado de la Unidad M-4</p>
+                    </div>
+                    <div class="p-2.5 rounded-lg border border-dashed border-[#f59e0b]/45 bg-black/30 font-mono text-[10px] text-amber-200/90">
+                      ENTIDAD PRINCIPAL: jugadores / unidades_m4 / sectores / reparaciones / lore
+                    </div>
+                  </div>
+
+                  <!-- 4 Tarjetas de dominio de datos -->
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div class="panel-elevated rounded-xl p-3">
+                      <span class="block text-xs font-bold text-slate-900 dark:text-white">Jugadores y M-4</span>
+                      <span class="block text-[10px] text-slate-500 mt-0.5">perfil · batería · inventario</span>
+                    </div>
+                    <div class="panel-elevated rounded-xl p-3">
+                      <span class="block text-xs font-bold text-slate-900 dark:text-white">Sectores y Nodos</span>
+                      <span class="block text-[10px] text-slate-500 mt-0.5">distritos · circuitos · energía</span>
+                    </div>
+                    <div class="panel-elevated rounded-xl p-3">
+                      <span class="block text-xs font-bold text-slate-900 dark:text-white">Reparaciones</span>
+                      <span class="block text-[10px] text-slate-500 mt-0.5">bitácora · tiempo · estado</span>
+                    </div>
+                    <div class="panel-elevated rounded-xl p-3">
+                      <span class="block text-xs font-bold text-slate-900 dark:text-white">Memorias y Lore</span>
+                      <span class="block text-[10px] text-slate-500 mt-0.5">fragmentos · capítulos · pistas</span>
+                    </div>
+                  </div>
+                </div>
+
+                <p class="text-[10px] text-slate-500 pt-1">
+                  Entidades definidas en la arquitectura de datos para sincronizar partidas entre sesiones.
+                </p>
+              </div>
+
+            </div>
+
+            <!-- Leyenda inferior del diagrama SVG -->
+            <div class="relative z-20 pt-4 mt-4 border-t border-slate-200/60 dark:border-white/[0.07] flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono text-slate-500">
+              <div class="flex flex-wrap items-center gap-4">
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-1.5 rounded-full bg-[#5ef0c5]"></span> Evento Unidad M-4</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-1.5 rounded-full bg-[#818cf8]"></span> Procesamiento API</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-1.5 rounded-full bg-[#f59e0b]"></span> Consulta / escritura DB</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-1.5 rounded-full bg-[#38bdf8]"></span> Telemetría Panel Control</span>
+              </div>
+              <span>Paquetes animados · simulación local sin red</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. PANEL INFERIOR: SECUENCIA DEL PROCESO (10 ETAPAS + CONTROLES) -->
+        <div class="panel-card rounded-2xl p-4 sm:p-5 space-y-4">
+          <!-- Barra superior de reproducción y velocidad -->
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-200/70 dark:border-white/[0.07]">
+            <div class="flex items-center gap-2.5">
+              <span class="font-mono text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+                SECUENCIA DEL PROCESO
+              </span>
+              <span class="text-xs text-slate-500">Selecciona una etapa o reproduce el recorrido completo</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 no-print">
+              <button id="btn-step-play" class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-[#5ef0c5] hover:bg-[#4ee3b5] text-[#05130f] transition-all flex items-center gap-1.5">
+                <span>▶</span><span>Reproducir</span>
+              </button>
+              <button id="btn-step-pause" class="px-3 py-1.5 rounded-lg text-xs font-mono panel-elevated hover:border-[#5ef0c5]/40 text-slate-700 dark:text-slate-300 transition-all">
+                ❚❚ Pausar
+              </button>
+              <button id="btn-step-reset" class="px-3 py-1.5 rounded-lg text-xs font-mono panel-elevated hover:border-[#5ef0c5]/40 text-slate-700 dark:text-slate-300 transition-all">
+                ↺ Reiniciar
+              </button>
+              <button id="btn-step-prev" class="px-2.5 py-1.5 rounded-lg text-xs font-mono panel-elevated hover:border-[#5ef0c5]/40 text-slate-700 dark:text-slate-300 transition-all">
+                ← Anterior
+              </button>
+              <button id="btn-step-next" class="px-2.5 py-1.5 rounded-lg text-xs font-mono panel-elevated hover:border-[#5ef0c5]/40 text-slate-700 dark:text-slate-300 transition-all">
+                Siguiente →
+              </button>
+
+              <div class="flex items-center gap-1.5 pl-1">
+                <span class="font-mono text-[10px] text-slate-500">Velocidad</span>
+                <select id="sim-speed-select" class="px-2 py-1.5 rounded-lg text-xs font-mono panel-elevated text-slate-800 dark:text-slate-200 focus:outline-none">
+                  <option value="3200">0.5x</option>
+                  <option value="2200" selected>1x</option>
+                  <option value="1400">1.5x</option>
+                  <option value="900">2x</option>
+                </select>
+              </div>
+
+              <button id="btn-wf-fullscreen" class="px-3 py-1.5 rounded-lg text-xs font-mono panel-elevated hover:border-[#5ef0c5]/40 text-slate-700 dark:text-slate-300 transition-all">
+                Pantalla completa
+              </button>
+            </div>
+          </div>
+
+          <!-- Cuadrícula de las 10 etapas -->
+          <div id="step-pills-container" class="grid grid-cols-2 sm:grid-cols-5 xl:grid-cols-10 gap-2"></div>
+
+          <!-- Detalle de la Etapa Activa (ETAPA 0X + Datos Entrada / Salida / Operación) -->
+          <div class="rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#081014] p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+            <div class="lg:col-span-4 space-y-1.5">
+              <span id="insp-stage-num" class="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-[#5ef0c5]">
+                ETAPA 01
+              </span>
+              <h4 id="insp-title" class="text-base font-bold text-slate-900 dark:text-white">
+                Inicialización de Unidad M-4
+              </h4>
+              <p id="insp-component" class="text-xs text-slate-500">
+                Cliente Isométrico · Unity / C#
+              </p>
+              <span id="insp-status-pill" class="inline-block px-2.5 py-0.5 rounded-full font-mono text-[10px] border border-[#f59e0b]/40 bg-[#f59e0b]/10 text-amber-700 dark:text-[#f59e0b]">
+                Prototipo · simulación local
+              </span>
+            </div>
+
+            <div class="lg:col-span-8 space-y-3">
+              <p id="insp-desc" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                El jugador inicia sesión en la metrópolis robótica y sincroniza el estado inicial de la Unidad M-4.
+              </p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div class="panel-elevated rounded-lg p-2.5">
+                  <span class="block font-mono text-[9px] uppercase text-slate-500">DATOS DE ENTRADA</span>
+                  <span id="insp-input" class="block font-mono text-xs font-semibold text-slate-900 dark:text-white mt-0.5">
+                    Token sesión + ID Unidad M-4
+                  </span>
+                </div>
+                <div class="panel-elevated rounded-lg p-2.5">
+                  <span class="block font-mono text-[9px] uppercase text-slate-500">DATOS DE SALIDA</span>
+                  <span id="insp-output" class="block font-mono text-xs font-semibold text-[#5ef0c5] mt-0.5">
+                    Carga de distrito y estado inicial
+                  </span>
+                </div>
+                <div class="panel-elevated rounded-lg p-2.5">
+                  <span class="block font-mono text-[9px] uppercase text-slate-500">OPERACIÓN SIMULADA</span>
+                  <span id="insp-op" class="block font-mono text-xs font-semibold text-[#38bdf8] mt-0.5">
+                    Render local · sin llamada externa
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Barra inferior de infraestructura -->
+          <div class="pt-2 flex flex-wrap items-center gap-2 text-[10px] font-mono">
+            <span class="font-bold uppercase tracking-wider text-slate-500 mr-1">INFRAESTRUCTURA · ESTADO EN EL REPOSITORIO</span>
+            <span class="px-2.5 py-1 rounded-full panel-elevated text-slate-400">Auth JWT · previsto</span>
+            <span class="px-2.5 py-1 rounded-full panel-elevated text-slate-400">Redis · caché de sesión</span>
+            <span class="px-2.5 py-1 rounded-full panel-elevated text-slate-400">Prometheus / Grafana · métricas</span>
+            <span class="px-2.5 py-1 rounded-full panel-elevated text-slate-400">Docker Compose · despliegue local</span>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- VISTA 3: JUEGO ISOMÉTRICO (ESTILO HERO + 6 TARJETAS DE MECÁNICAS) -->
+      <!-- ================================================================= -->
+      <section id="view-game" class="view-section hidden space-y-6">
+        <!-- Hero Banner -->
+        <div class="hero-banner-deep rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div class="space-y-3 max-w-2xl">
+            <div class="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-700 dark:text-[#5ef0c5]">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#5ef0c5]"></span>
+              <span>UNITY / C# · RENDERIZADO ISOMÉTRICO</span>
+            </div>
+            <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+              La misión de la Unidad M-4
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
+              Lumen plantea una aventura isométrica de exploración ambiental, diagnóstico de circuitos y restauración energética. Cada mecanismo reparado reactiva un sector de la metrópolis y desbloquea fragmentos sobre el origen de M-4.
+            </p>
+            <div class="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-500 pt-1">
+              PROTOTIPO ISOMÉTRICO · MECÁNICAS DOCUMENTADAS
+            </div>
+          </div>
+
+          <!-- Ícono vectorial grande verde menta -->
+          <div class="shrink-0 self-center md:pr-6">
+            <svg class="w-24 h-24 text-[#5ef0c5]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Cuadrícula 6 tarjetas -->
+        <div class="space-y-3">
+          <h3 class="font-mono text-xs font-bold uppercase tracking-[0.16em] text-emerald-700 dark:text-[#5ef0c5]">
+            RECORRIDO NARRATIVO Y MECÁNICAS
+          </h3>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            <div class="panel-card rounded-xl p-5 space-y-3">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-lg bg-[#5ef0c5]/12 border border-[#5ef0c5]/30 flex items-center justify-center text-[#5ef0c5] shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                </div>
+                <div>
+                  <h4 class="text-sm font-bold text-slate-900 dark:text-white">Unidad M-4 y Hub</h4>
+                  <span class="inline-block mt-1 px-2 py-0.5 rounded-full font-mono text-[10px] border border-[#5ef0c5]/30 bg-[#5ef0c5]/10 text-[#5ef0c5]">DISEÑO CORE</span>
+                </div>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Desplazamiento ortográfico fluido, escáner de anomalías y gestión de celdas de energía en el taller central.
+              </p>
+            </div>
+
+            <div class="panel-card rounded-xl p-5 space-y-3">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-lg bg-[#818cf8]/12 border border-[#818cf8]/30 flex items-center justify-center text-[#818cf8] shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg>
+                </div>
+                <div>
+                  <h4 class="text-sm font-bold text-slate-900 dark:text-white">Distritos de la Metrópolis</h4>
+                  <span class="inline-block mt-1 px-2 py-0.5 rounded-full font-mono text-[10px] border border-[#818cf8]/30 bg-[#818cf8]/10 text-[#818cf8]">PROPUESTO</span>
+                </div>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Exploración progresiva por zonas interconectadas (Zona Industrial, Torre de Relé, Jardín Botánico Sintético).
+              </p>
+            </div>
+
+            <div class="panel-card rounded-xl p-5 space-y-3">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-lg bg-[#f59e0b]/12 border border-[#f59e0b]/30 flex items-center justify-center text-[#f59e0b] shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                </div>
+                <div>
+                  <h4 class="text-sm font-bold text-slate-900 dark:text-white">Puzles de Circuito</h4>
+                  <span class="inline-block mt-1 px-2 py-0.5 rounded-full font-mono text-[10px] border border-[#f59e0b]/30 bg-[#f59e0b]/10 text-[#f59e0b]">MECÁNICA</span>
+                </div>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Reconexión de nodos energéticos y calibración de frecuencias para restablecer el flujo eléctrico.
+              </p>
+            </div>
+
+            <div class="panel-card rounded-xl p-5 space-y-3">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-lg bg-[#38bdf8]/12 border border-[#38bdf8]/30 flex items-center justify-center text-[#38bdf8] shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                </div>
+                <div>
+                  <h4 class="text-sm font-bold text-slate-900 dark:text-white">Iluminación Reactiva</h4>
+                  <span class="inline-block mt-1 px-2 py-0.5 rounded-full font-mono text-[10px] border border-[#38bdf8]/30 bg-[#38bdf8]/10 text-[#38bdf8]">VISUAL</span>
+                </div>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Transformación visual inmediata del escenario: las líneas apagadas cobran vida en verde menta al completar el nodo.
+              </p>
+            </div>
+
+            <div class="panel-card rounded-xl p-5 space-y-3">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-lg bg-[#f59e0b]/12 border border-[#f59e0b]/30 flex items-center justify-center text-[#f59e0b] shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10H12V2z"/></svg>
+                </div>
+                <div>
+                  <h4 class="text-sm font-bold text-slate-900 dark:text-white">Fragmentos de Memoria</h4>
+                  <span class="inline-block mt-1 px-2 py-0.5 rounded-full font-mono text-[10px] border border-[#f59e0b]/30 bg-[#f59e0b]/10 text-[#f59e0b]">NARRATIVA</span>
+                </div>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Cada sector restaurado libera registros encriptados que revelan el propósito original de la Unidad M-4.
+              </p>
+            </div>
+
+            <div class="panel-card rounded-xl p-5 space-y-3">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-lg bg-[#818cf8]/12 border border-[#818cf8]/30 flex items-center justify-center text-[#818cf8] shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </div>
+                <div>
+                  <h4 class="text-sm font-bold text-slate-900 dark:text-white">Progreso y Sincronía</h4>
+                  <span class="inline-block mt-1 px-2 py-0.5 rounded-full font-mono text-[10px] border border-[#818cf8]/30 bg-[#818cf8]/10 text-[#818cf8]">CLOUD SAVE</span>
+                </div>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Guardado de avance, inventario de piezas y estado de los sectores conectado al backend FastAPI.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- VISTA 4: BACKEND Y API (ESTILO HERO + 6 TARJETAS + BARRA ENDPOINTS)-->
+      <!-- ================================================================= -->
+      <section id="view-backend" class="view-section hidden space-y-6">
+        <div class="hero-banner-deep rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div class="space-y-3 max-w-2xl">
+            <div class="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-700 dark:text-[#5ef0c5]">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#5ef0c5]"></span>
+              <span>FASTAPI / PYTHON · ARQUITECTURA DE SERVICIOS</span>
+            </div>
+            <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+              Servicios para orquestar el mundo
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
+              La arquitectura describe una capa de servicios REST y WebSockets entre el cliente isométrico de la Unidad M-4, el Panel de Control y la base de datos PostgreSQL para validar reparaciones y sincronizar memoria narrativa.
+            </p>
+            <div class="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-500 pt-1">
+              TECNOLOGÍA PREVISTA · CONTRATO DE TELEMETRÍA DOCUMENTADO
+            </div>
+          </div>
+
+          <div class="shrink-0 self-center md:pr-6">
+            <svg class="w-24 h-24 text-[#5ef0c5]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+              <line x1="12" y1="22.08" x2="12" y2="12"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <h3 class="font-mono text-xs font-bold uppercase tracking-[0.16em] text-emerald-700 dark:text-[#5ef0c5]">
+            RESPONSABILIDADES DOCUMENTADAS
+          </h3>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            <div class="panel-card rounded-xl p-5 space-y-3">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-lg bg-[#818cf8]/12 border border-[#818cf8]/30 flex items-center justify-center text-[#818cf8] shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                </div>
+                <div>
+                  <h4 class="text-sm font-bold text-slate-900 dark:text-white">Recepción REST</h4>
+                  <span class="inline-block mt-1 px-2 py-0.5 rounded-full font-mono text-[10px] border border-[#818cf8]/30 bg-[#818cf8]/10 text-[#818cf8]">PROPUESTO</span>
+                </div>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Recibir eventos de reparación de M-4 y consultas del Panel de Control como punto de entrada unificado.
+              </p>
+            </div>
+
+            <div class="panel-card rounded-xl p-5 space-y-3">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-lg bg-[#5ef0c5]/12 border border-[#5ef0c5]/30 flex items-center justify-center text-[#5ef0c5] shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </div>
+                <div>
+                  <h4 class="text-sm font-bold text-slate-900 dark:text-white">Validación de Circuitos</h4>
+                  <span class="inline-block mt-1 px-2 py-0.5 rounded-full font-mono text-[10px] border border-[#5ef0c5]/30 bg-[#5ef0c5]/10 text-[#5ef0c5]">PENDIENTE</span>
+                </div>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Verificar tokens de sesión, integridad de soluciones de puzles y prevención de estados inconsistentes.
+              </p>
+            </div>
+
+            <div class="panel-card rounded-xl p-5 space-y-3">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-lg bg-[#f59e0b]/12 border border-[#f59e0b]/30 flex items-center justify-center text-[#f59e0b] shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/></svg>
+                </div>
+                <div>
+                  <h4 class="text-sm font-bold text-slate-900 dark:text-white">Catálogo de Sectores</h4>
+                  <span class="inline-block mt-1 px-2 py-0.5 rounded-full font-mono text-[10px] border border-[#f59e0b]/30 bg-[#f59e0b]/10 text-[#f59e0b]">PENDIENTE</span>
+                </div>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Consultar los distritos disponibles, nodos pendientes de reparación y requisitos energéticos.
+              </p>
+            </div>
+
+            <div class="panel-card rounded-xl p-5 space-y-3">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-lg bg-[#818cf8]/12 border border-[#818cf8]/30 flex items-center justify-center text-[#818cf8] shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+                </div>
+                <div>
+                  <h4 class="text-sm font-bold text-slate-900 dark:text-white">Motor de Lore y Recuerdos</h4>
+                  <span class="inline-block mt-1 px-2 py-0.5 rounded-full font-mono text-[10px] border border-[#818cf8]/30 bg-[#818cf8]/10 text-[#818cf8]">PENDIENTE</span>
+                </div>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Procesar la restauración completada y entregar el fragmento narrativo correspondiente al jugador.
+              </p>
+            </div>
+
+            <div class="panel-card rounded-xl p-5 space-y-3">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-lg bg-[#f59e0b]/12 border border-[#f59e0b]/30 flex items-center justify-center text-[#f59e0b] shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                </div>
+                <div>
+                  <h4 class="text-sm font-bold text-slate-900 dark:text-white">Persistencia de Estado</h4>
+                  <span class="inline-block mt-1 px-2 py-0.5 rounded-full font-mono text-[10px] border border-[#f59e0b]/30 bg-[#f59e0b]/10 text-[#f59e0b]">MODELO DB</span>
+                </div>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Consolidar el inventario de núcleos, posición de M-4 y sectores activos en PostgreSQL.
+              </p>
+            </div>
+
+            <div class="panel-card rounded-xl p-5 space-y-3">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-lg bg-[#38bdf8]/12 border border-[#38bdf8]/30 flex items-center justify-center text-[#38bdf8] shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/></svg>
+                </div>
+                <div>
+                  <h4 class="text-sm font-bold text-slate-900 dark:text-white">Telemetría en Vivo</h4>
+                  <span class="inline-block mt-1 px-2 py-0.5 rounded-full font-mono text-[10px] border border-[#38bdf8]/30 bg-[#38bdf8]/10 text-[#38bdf8]">WEBSOCKET</span>
+                </div>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Servir métricas de avance, tiempos de resolución y logs de diagnóstico hacia el Panel de Control.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card rounded-xl px-4 py-3 flex flex-wrap items-center gap-3">
+          <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-500">ENDPOINTS PREVISTOS</span>
+          <span class="px-3 py-1 rounded-full font-mono text-[11px] border border-[#f59e0b]/30 bg-[#f59e0b]/10 text-amber-700 dark:text-[#f59e0b]">
+            POST /api/v1/m4/repairs · GET /api/v1/world/state · WSS /ws/telemetry
+          </span>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- VISTA 5: PANEL DE CONTROL (ESTILO HERO + 6 MÓDULOS DESCRITOS)     -->
+      <!-- ================================================================= -->
+      <section id="view-control" class="view-section hidden space-y-6">
+        <div class="hero-banner-deep rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div class="space-y-3 max-w-2xl">
+            <div class="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-700 dark:text-[#5ef0c5]">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#5ef0c5]"></span>
+              <span>REACT / VITE · CONSOLA DE SUPERVISIÓN</span>
+            </div>
+            <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+              Supervisión de telemetría y narrativa
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
+              Los wireframes describen herramientas de monitoreo para observar el porcentaje de restauración de la metrópolis, analizar tiempos de resolución de puzles y administrar los fragmentos de memoria de la Unidad M-4.
+            </p>
+            <div class="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-500 pt-1">
+              WIREFRAMES DOCUMENTADOS · CONEXIÓN VÍA FASTAPI
+            </div>
+          </div>
+
+          <div class="shrink-0 self-center md:pr-6">
+            <svg class="w-24 h-24 text-[#5ef0c5]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <rect x="2" y="3" width="20" height="14" rx="2"/>
+              <line x1="8" y1="21" x2="16" y2="21"/>
+              <line x1="12" y1="17" x2="12" y2="21"/>
+              <line x1="7" y1="8" x2="11" y2="8"/>
+              <line x1="7" y1="12" x2="15" y2="12"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <h3 class="font-mono text-xs font-bold uppercase tracking-[0.16em] text-emerald-700 dark:text-[#5ef0c5]">
+            MÓDULOS DESCRITOS
+          </h3>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            <div class="panel-card rounded-xl p-5 space-y-3">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-lg bg-[#818cf8]/12 border border-[#818cf8]/30 flex items-center justify-center text-[#818cf8] shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/></svg>
+                </div>
+                <div>
+                  <h4 class="text-sm font-bold text-slate-900 dark:text-white">Dashboard de Operaciones</h4>
+                  <span class="inline-block mt-1 px-2 py-0.5 rounded-full font-mono text-[10px] border border-[#818cf8]/30 bg-[#818cf8]/10 text-[#818cf8]">WIREFRAME</span>
+                </div>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Vista de resumen con el estado energético global de la ciudad y actividad reciente de M-4.
+              </p>
+            </div>
+
+            <div class="panel-card rounded-xl p-5 space-y-3">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-lg bg-[#5ef0c5]/12 border border-[#5ef0c5]/30 flex items-center justify-center text-[#5ef0c5] shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 3"/></svg>
+                </div>
+                <div>
+                  <h4 class="text-sm font-bold text-slate-900 dark:text-white">Explorador de Sectores</h4>
+                  <span class="inline-block mt-1 px-2 py-0.5 rounded-full font-mono text-[10px] border border-[#5ef0c5]/30 bg-[#5ef0c5]/10 text-[#5ef0c5]">DISEÑO</span>
+                </div>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Mapa esquemático para inspeccionar qué subestaciones han sido restauradas y cuáles siguen inactivas.
+              </p>
+            </div>
+
+            <div class="panel-card rounded-xl p-5 space-y-3">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-lg bg-[#818cf8]/12 border border-[#818cf8]/30 flex items-center justify-center text-[#818cf8] shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/></svg>
+                </div>
+                <div>
+                  <h4 class="text-sm font-bold text-slate-900 dark:text-white">Gestión de Lore y Pistas</h4>
+                  <span class="inline-block mt-1 px-2 py-0.5 rounded-full font-mono text-[10px] border border-[#818cf8]/30 bg-[#818cf8]/10 text-[#818cf8]">PROPUESTA</span>
+                </div>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Organización de los fragmentos de historia vinculados a cada nodo reparado dentro del juego.
+              </p>
+            </div>
+
+            <div class="panel-card rounded-xl p-5 space-y-3">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-lg bg-[#f59e0b]/12 border border-[#f59e0b]/30 flex items-center justify-center text-[#f59e0b] shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                </div>
+                <div>
+                  <h4 class="text-sm font-bold text-slate-900 dark:text-white">Bitácora de Reparaciones</h4>
+                  <span class="inline-block mt-1 px-2 py-0.5 rounded-full font-mono text-[10px] border border-[#f59e0b]/30 bg-[#f59e0b]/10 text-[#f59e0b]">TELEMETRÍA</span>
+                </div>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Historial detallado de eventos enviados desde Unity hacia el servidor durante las sesiones de prueba.
+              </p>
+            </div>
+
+            <div class="panel-card rounded-xl p-5 space-y-3">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-lg bg-[#5ef0c5]/12 border border-[#5ef0c5]/30 flex items-center justify-center text-[#5ef0c5] shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                </div>
+                <div>
+                  <h4 class="text-sm font-bold text-slate-900 dark:text-white">Seguimiento de Progreso</h4>
+                  <span class="inline-block mt-1 px-2 py-0.5 rounded-full font-mono text-[10px] border border-[#5ef0c5]/30 bg-[#5ef0c5]/10 text-[#5ef0c5]">DISEÑO</span>
+                </div>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Indicadores de avance por capítulo narrativo y porcentaje de energía recuperada por distrito.
+              </p>
+            </div>
+
+            <div class="panel-card rounded-xl p-5 space-y-3">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-lg bg-[#38bdf8]/12 border border-[#38bdf8]/30 flex items-center justify-center text-[#38bdf8] shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                </div>
+                <div>
+                  <h4 class="text-sm font-bold text-slate-900 dark:text-white">Cuellos de Botella</h4>
+                  <span class="inline-block mt-1 px-2 py-0.5 rounded-full font-mono text-[10px] border border-[#38bdf8]/30 bg-[#38bdf8]/10 text-[#38bdf8]">ANALÍTICA</span>
+                </div>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Detección de puzles de circuito donde los jugadores tardan más tiempo para calibrar la curva de dificultad.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- VISTA 6: BASE DE DATOS (ESTILO HERO + 4 DOMINIOS + 2 OPERACIONES) -->
+      <!-- ================================================================= -->
+      <section id="view-database" class="view-section hidden space-y-6">
+        <div class="hero-banner-deep rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div class="space-y-3 max-w-2xl">
+            <div class="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-700 dark:text-[#5ef0c5]">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#5ef0c5]"></span>
+              <span>POSTGRESQL · MODELO RELACIONAL</span>
+            </div>
+            <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+              Persistencia del mundo y memorias
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
+              La arquitectura contempla el almacenamiento estructurado de perfiles de jugador, estado energético de la Unidad M-4, circuitos reparados y fragmentos de historia desbloqueados mediante PostgreSQL y FastAPI.
+            </p>
+            <div class="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-500 pt-1">
+              ESQUEMA CONCEPTUAL · INTEGRACIÓN VÍA ORM / FASTAPI
+            </div>
+          </div>
+
+          <div class="shrink-0 self-center md:pr-6">
+            <svg class="w-24 h-24 text-[#5ef0c5]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <ellipse cx="12" cy="5" rx="9" ry="3"/>
+              <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+              <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 4 Tarjetas de Agrupación de Dominio (igual a captura Base de datos) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="panel-card rounded-xl p-4 border-t-2 border-t-[#f59e0b]">
+            <h4 class="text-sm font-bold text-[#f59e0b]">Jugadores y Unidades</h4>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">
+              Identificador de sesión, posición de la Unidad M-4, nivel de energía y núcleos recolectados.
+            </p>
+          </div>
+
+          <div class="panel-card rounded-xl p-4 border-t-2 border-t-[#f59e0b]">
+            <h4 class="text-sm font-bold text-[#f59e0b]">Sectores y Nodos</h4>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">
+              Distritos de la metrópolis, coordenadas isométricas y estado energético de cada subestación.
+            </p>
+          </div>
+
+          <div class="panel-card rounded-xl p-4 border-t-2 border-t-[#f59e0b]">
+            <h4 class="text-sm font-bold text-[#f59e0b]">Bitácora de Reparaciones</h4>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">
+              Registro histórico de circuitos resueltos, marca temporal y validación de integridad.
+            </p>
+          </div>
+
+          <div class="panel-card rounded-xl p-4 border-t-2 border-t-[#f59e0b]">
+            <h4 class="text-sm font-bold text-[#f59e0b]">Fragmentos de Memoria</h4>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">
+              Archivos narrativos asociados a cada sector que reconstruyen el pasado de M-4.
+            </p>
+          </div>
+        </div>
+
+        <!-- 2 Tarjetas anchas: OPERACIONES PREVISTAS EN LA ARQUITECTURA -->
+        <div class="space-y-3">
+          <h3 class="font-mono text-xs font-bold uppercase tracking-[0.16em] text-emerald-700 dark:text-[#5ef0c5]">
+            OPERACIONES PREVISTAS EN LA ARQUITECTURA
+          </h3>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="panel-card rounded-xl p-5 space-y-2.5">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-[#f59e0b]/12 border border-[#f59e0b]/30 flex items-center justify-center text-[#f59e0b] shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                </div>
+                <div>
+                  <h4 class="text-sm font-bold text-slate-900 dark:text-white">Lecturas</h4>
+                  <span class="inline-block mt-0.5 px-2 py-0.5 rounded-full font-mono text-[10px] border border-[#f59e0b]/30 bg-[#f59e0b]/10 text-[#f59e0b]">SELECT · FASTAPI</span>
+                </div>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Consulta del estado guardado de la partida al iniciar Unity y obtención de métricas agregadas para el Panel de Control.
+              </p>
+            </div>
+
+            <div class="panel-card rounded-xl p-5 space-y-2.5">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-[#5ef0c5]/12 border border-[#5ef0c5]/30 flex items-center justify-center text-[#5ef0c5] shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                </div>
+                <div>
+                  <h4 class="text-sm font-bold text-slate-900 dark:text-white">Escrituras</h4>
+                  <span class="inline-block mt-0.5 px-2 py-0.5 rounded-full font-mono text-[10px] border border-[#5ef0c5]/30 bg-[#5ef0c5]/10 text-[#5ef0c5]">INSERT / UPDATE</span>
+                </div>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Registro transaccional de reparaciones completadas, actualización energética del sector y desbloqueo de memoria.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- VISTA 7: INFRAESTRUCTURA (ESTILO HERO + 6 TARJETAS SERVICIOS)     -->
+      <!-- ================================================================= -->
+      <section id="view-infra" class="view-section hidden space-y-6">
+        <div class="hero-banner-deep rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div class="space-y-3 max-w-2xl">
+            <div class="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-700 dark:text-[#5ef0c5]">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#5ef0c5]"></span>
+              <span>SERVICIOS Y DESPLIEGUE DEL ECOSISTEMA</span>
+            </div>
+            <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+              Servicios y despliegue
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
+              Topología modular diseñada por Dimatrek Services para empaquetar el backend FastAPI, caché en memoria, base de datos relacional y observabilidad mediante contenedores reproducibles.
+            </p>
+          </div>
+
+          <div class="shrink-0 self-center md:pr-6">
+            <svg class="w-24 h-24 text-[#5ef0c5]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="3"/>
+              <circle cx="19" cy="5" r="2"/>
+              <circle cx="5" cy="19" r="2"/>
+              <circle cx="5" cy="5" r="2"/>
+              <circle cx="19" cy="19" r="2"/>
+              <line x1="14.1" y1="9.9" x2="17.6" y2="6.4"/>
+              <line x1="6.4" y1="17.6" x2="9.9" y2="14.1"/>
+              <line x1="6.4" y1="6.4" x2="9.9" y2="9.9"/>
+              <line x1="14.1" y1="14.1" x2="17.6" y2="17.6"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          <div class="panel-card rounded-xl p-5 space-y-3">
+            <div class="flex items-start gap-3">
+              <div class="w-9 h-9 rounded-lg bg-[#38bdf8]/12 border border-[#38bdf8]/30 flex items-center justify-center text-[#38bdf8] shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+              </div>
+              <div>
+                <h4 class="text-sm font-bold text-slate-900 dark:text-white">Docker Compose</h4>
+                <span class="inline-block mt-1 px-2 py-0.5 rounded-full font-mono text-[10px] border border-[#38bdf8]/30 bg-[#38bdf8]/10 text-[#38bdf8]">ORQUESTACIÓN</span>
+              </div>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              Contenedorización de servicios API, base de datos y proxy inverso para despliegue unificado.
+            </p>
+          </div>
+
+          <div class="panel-card rounded-xl p-5 space-y-3">
+            <div class="flex items-start gap-3">
+              <div class="w-9 h-9 rounded-lg bg-[#818cf8]/12 border border-[#818cf8]/30 flex items-center justify-center text-[#818cf8] shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </div>
+              <div>
+                <h4 class="text-sm font-bold text-slate-900 dark:text-white">Auth / JWT</h4>
+                <span class="inline-block mt-1 px-2 py-0.5 rounded-full font-mono text-[10px] border border-[#818cf8]/30 bg-[#818cf8]/10 text-[#818cf8]">SEGURIDAD</span>
+              </div>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              Autenticación stateless mediante tokens firmados para proteger las rutas de progreso y telemetría.
+            </p>
+          </div>
+
+          <div class="panel-card rounded-xl p-5 space-y-3">
+            <div class="flex items-start gap-3">
+              <div class="w-9 h-9 rounded-lg bg-[#f59e0b]/12 border border-[#f59e0b]/30 flex items-center justify-center text-[#f59e0b] shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              </div>
+              <div>
+                <h4 class="text-sm font-bold text-slate-900 dark:text-white">Redis</h4>
+                <span class="inline-block mt-1 px-2 py-0.5 rounded-full font-mono text-[10px] border border-[#f59e0b]/30 bg-[#f59e0b]/10 text-[#f59e0b]">CACHÉ EN MEMORIA</span>
+              </div>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              Almacenamiento de baja latencia para sesiones activas de Unidad M-4 y colas de eventos en tiempo real.
+            </p>
+          </div>
+
+          <div class="panel-card rounded-xl p-5 space-y-3">
+            <div class="flex items-start gap-3">
+              <div class="w-9 h-9 rounded-lg bg-[#5ef0c5]/12 border border-[#5ef0c5]/30 flex items-center justify-center text-[#5ef0c5] shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              </div>
+              <div>
+                <h4 class="text-sm font-bold text-slate-900 dark:text-white">Prometheus / Grafana</h4>
+                <span class="inline-block mt-1 px-2 py-0.5 rounded-full font-mono text-[10px] border border-[#5ef0c5]/30 bg-[#5ef0c5]/10 text-[#5ef0c5]">OBSERVABILIDAD</span>
+              </div>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              Recolección de métricas de latencia HTTP, disponibilidad de nodos y tasa de eventos por segundo.
+            </p>
+          </div>
+
+          <div class="panel-card rounded-xl p-5 space-y-3">
+            <div class="flex items-start gap-3">
+              <div class="w-9 h-9 rounded-lg bg-[#f59e0b]/12 border border-[#f59e0b]/30 flex items-center justify-center text-[#f59e0b] shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+              </div>
+              <div>
+                <h4 class="text-sm font-bold text-slate-900 dark:text-white">PostgreSQL</h4>
+                <span class="inline-block mt-1 px-2 py-0.5 rounded-full font-mono text-[10px] border border-[#f59e0b]/30 bg-[#f59e0b]/10 text-[#f59e0b]">PERSISTENCIA</span>
+              </div>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              Motor relacional principal con respaldos automáticos para el progreso de los jugadores.
+            </p>
+          </div>
+
+          <div class="panel-card rounded-xl p-5 space-y-3">
+            <div class="flex items-start gap-3">
+              <div class="w-9 h-9 rounded-lg bg-[#818cf8]/12 border border-[#818cf8]/30 flex items-center justify-center text-[#818cf8] shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+              </div>
+              <div>
+                <h4 class="text-sm font-bold text-slate-900 dark:text-white">FastAPI · Uvicorn</h4>
+                <span class="inline-block mt-1 px-2 py-0.5 rounded-full font-mono text-[10px] border border-[#818cf8]/30 bg-[#818cf8]/10 text-[#818cf8]">RUNTIME ASGI</span>
+              </div>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              Servidor asíncrono de alto rendimiento preparado para concurrencia de múltiples sesiones.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- VISTA 8: DOCUMENTACIÓN (ESTILO HERO + 6 TARJETAS CON BOTONES)     -->
+      <!-- ================================================================= -->
+      <section id="view-docs" class="view-section hidden space-y-6">
+        <div class="hero-banner-deep rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div class="space-y-3 max-w-2xl">
+            <div class="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-700 dark:text-[#5ef0c5]">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#5ef0c5]"></span>
+              <span>ARCHIVOS Y ESPECIFICACIONES DISPONIBLES</span>
+            </div>
+            <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+              Documentación del workflow
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
+              Recursos agrupados por categoría para Dimatrek Services / Lumen. Incluye guía de vinculación de logotipos (<code class="font-mono text-[#5ef0c5]">src="./"</code>), arquitectura del sistema y exportación del modelo JSON del workflow.
+            </p>
+          </div>
+
+          <div class="shrink-0 self-center md:pr-6">
+            <svg class="w-24 h-24 text-[#5ef0c5]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <h3 class="font-mono text-xs font-bold uppercase tracking-[0.16em] text-emerald-700 dark:text-[#5ef0c5]">
+            RECURSOS POR CATEGORÍA
+          </h3>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            <!-- Tarjeta 1: Arquitectura -->
+            <div class="panel-card rounded-xl p-5 flex flex-col justify-between space-y-4">
+              <div class="space-y-2.5">
+                <div class="flex items-start gap-3">
+                  <div class="w-9 h-9 rounded-lg bg-[#818cf8]/12 border border-[#818cf8]/30 flex items-center justify-center text-[#818cf8] shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                  </div>
+                  <div>
+                    <h4 class="text-sm font-bold text-slate-900 dark:text-white">Arquitectura</h4>
+                    <span class="inline-block mt-1 px-2 py-0.5 rounded-full font-mono text-[10px] border border-[#818cf8]/30 bg-[#818cf8]/10 text-[#818cf8]">DOCUMENTADA</span>
+                  </div>
+                </div>
+                <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                  Descripción del alcance técnico, comunicación Unity ↔ FastAPI y topología de servicios.
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" data-jump="backend" class="doc-jump-btn px-3 py-1.5 rounded-lg font-mono text-[11px] panel-elevated hover:border-[#5ef0c5]/40 text-slate-300 transition-all">
+                  Ver Servicios API
+                </button>
+              </div>
+            </div>
+
+            <!-- Tarjeta 2: Diagramas -->
+            <div class="panel-card rounded-xl p-5 flex flex-col justify-between space-y-4">
+              <div class="space-y-2.5">
+                <div class="flex items-start gap-3">
+                  <div class="w-9 h-9 rounded-lg bg-[#5ef0c5]/12 border border-[#5ef0c5]/30 flex items-center justify-center text-[#5ef0c5] shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M6 9v3a3 3 0 0 0 3 3h6a3 3 0 0 1 3 3"/></svg>
+                  </div>
+                  <div>
+                    <h4 class="text-sm font-bold text-slate-900 dark:text-white">Diagramas</h4>
+                    <span class="inline-block mt-1 px-2 py-0.5 rounded-full font-mono text-[10px] border border-[#5ef0c5]/30 bg-[#5ef0c5]/10 text-[#5ef0c5]">DISPONIBLES</span>
+                  </div>
+                </div>
+                <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                  Simulador visual de flujo de datos en tiempo real con trazado Bézier dinámico en 10 etapas.
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" data-jump="workflow" class="doc-jump-btn px-3 py-1.5 rounded-lg font-mono text-[11px] panel-elevated hover:border-[#5ef0c5]/40 text-slate-300 transition-all">
+                  Abrir Simulador
+                </button>
+              </div>
+            </div>
+
+            <!-- Tarjeta 3: Modelo de Negocio Canvas -->
+            <div class="panel-card rounded-xl p-5 flex flex-col justify-between space-y-4">
+              <div class="space-y-2.5">
+                <div class="flex items-start gap-3">
+                  <div class="w-9 h-9 rounded-lg bg-[#f59e0b]/12 border border-[#f59e0b]/30 flex items-center justify-center text-[#f59e0b] shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+                  </div>
+                  <div>
+                    <h4 class="text-sm font-bold text-slate-900 dark:text-white">Modelo de Negocio</h4>
+                    <span class="inline-block mt-1 px-2 py-0.5 rounded-full font-mono text-[10px] border border-[#f59e0b]/30 bg-[#f59e0b]/10 text-[#f59e0b]">CANVAS LUMEN</span>
+                  </div>
+                </div>
+                <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                  Propuesta de valor de Lumen como aventura narrativa isométrica desarrollada por Dimatrek Services.
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" data-jump="dashboard" class="doc-jump-btn px-3 py-1.5 rounded-lg font-mono text-[11px] panel-elevated hover:border-[#5ef0c5]/40 text-slate-300 transition-all">
+                  Ver Resumen
+                </button>
+              </div>
+            </div>
+
+            <!-- Tarjeta 4: Documentación Técnica -->
+            <div class="panel-card rounded-xl p-5 flex flex-col justify-between space-y-4">
+              <div class="space-y-2.5">
+                <div class="flex items-start gap-3">
+                  <div class="w-9 h-9 rounded-lg bg-[#38bdf8]/12 border border-[#38bdf8]/30 flex items-center justify-center text-[#38bdf8] shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+                  </div>
+                  <div>
+                    <h4 class="text-sm font-bold text-slate-900 dark:text-white">Documentación Técnica</h4>
+                    <span class="inline-block mt-1 px-2 py-0.5 rounded-full font-mono text-[10px] border border-[#38bdf8]/30 bg-[#38bdf8]/10 text-[#38bdf8]">FUENTES DISPONIBLES</span>
+                  </div>
+                </div>
+                <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                  Contrato de esquema relacional PostgreSQL, endpoints FastAPI y arquitectura de contenedores.
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" data-jump="database" class="doc-jump-btn px-3 py-1.5 rounded-lg font-mono text-[11px] panel-elevated hover:border-[#5ef0c5]/40 text-slate-300 transition-all">
+                  Esquema DB
+                </button>
+                <button type="button" data-jump="infra" class="doc-jump-btn px-3 py-1.5 rounded-lg font-mono text-[11px] panel-elevated hover:border-[#5ef0c5]/40 text-slate-300 transition-all">
+                  Infraestructura
+                </button>
+              </div>
+            </div>
+
+            <!-- Tarjeta 5: Identidad Gráfica (Logos src="./") -->
+            <div class="panel-card rounded-xl p-5 flex flex-col justify-between space-y-4">
+              <div class="space-y-2.5">
+                <div class="flex items-start gap-3">
+                  <div class="w-9 h-9 rounded-lg bg-[#5ef0c5]/12 border border-[#5ef0c5]/30 flex items-center justify-center text-[#5ef0c5] shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                  </div>
+                  <div>
+                    <h4 class="text-sm font-bold text-slate-900 dark:text-white">Identidad Gráfica</h4>
+                    <span class="inline-block mt-1 px-2 py-0.5 rounded-full font-mono text-[10px] border border-[#5ef0c5]/30 bg-[#5ef0c5]/10 text-[#5ef0c5]">LOGOS src="./"</span>
+                  </div>
+                </div>
+                <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                  Contenedores listos en cabecera y sidebar con <code class="font-mono text-[#5ef0c5]">src="./"</code> para colocar los logos de Lumen y Dimatrek Services.
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" id="btn-toggle-logo-guide" class="px-3 py-1.5 rounded-lg font-mono text-[11px] panel-elevated hover:border-[#5ef0c5]/40 text-[#5ef0c5] transition-all">
+                  Ver código src="./"
+                </button>
+              </div>
+            </div>
+
+            <!-- Tarjeta 6: Workflow JSON -->
+            <div class="panel-card rounded-xl p-5 flex flex-col justify-between space-y-4">
+              <div class="space-y-2.5">
+                <div class="flex items-start gap-3">
+                  <div class="w-9 h-9 rounded-lg bg-[#818cf8]/12 border border-[#818cf8]/30 flex items-center justify-center text-[#818cf8] shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                  </div>
+                  <div>
+                    <h4 class="text-sm font-bold text-slate-900 dark:text-white">Workflow JSON</h4>
+                    <span class="inline-block mt-1 px-2 py-0.5 rounded-full font-mono text-[10px] border border-[#818cf8]/30 bg-[#818cf8]/10 text-[#818cf8]">MODELO V2</span>
+                  </div>
+                </div>
+                <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                  Modelo JSON estructurado de las 10 etapas del proceso listo para exportar o navegar en vivo.
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" id="btn-download-json" class="px-3 py-1.5 rounded-lg font-mono text-[11px] panel-elevated hover:border-[#5ef0c5]/40 text-slate-300 transition-all">
+                  Descargar JSON
+                </button>
+                <button type="button" data-jump="workflow" class="doc-jump-btn px-3 py-1.5 rounded-lg font-mono text-[11px] panel-elevated hover:border-[#5ef0c5]/40 text-[#5ef0c5] transition-all">
+                  Abrir simulador
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel desplegable con instrucciones exactas para poner ambos logos -->
+        <div id="logo-guide-box" class="hidden panel-card rounded-xl p-5 border-[#5ef0c5]/35 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs font-bold text-[#5ef0c5]">GUÍA RÁPIDA DE LOGOTIPOS (DIMATREK SERVICES & LUMEN)</span>
+            <span class="font-mono text-[10px] text-slate-500">HTML HEADER & SIDEBAR</span>
+          </div>
+          <p class="text-xs text-slate-400">
+            En la cabecera superior hay dos etiquetas <code class="font-mono text-[#5ef0c5]">&lt;img src="./" ...&gt;</code>: la de la izquierda corresponde al logo de <strong>Lumen</strong> y la de la derecha al logo de <strong>Dimatrek Services</strong>. Solo escribe el nombre de tus archivos después de <code class="font-mono text-[#5ef0c5]">./</code>:
+          </p>
+          <pre class="p-3.5 rounded-lg bg-[#060b0e] text-[#5ef0c5] border border-white/[0.08] font-mono text-xs overflow-x-auto">&lt;!-- Logo Izquierda (Lumen) --&gt;
+&lt;img src="./logo-lumen.png" alt="Logo Lumen" /&gt;
+
+&lt;!-- Logo Derecha (Dimatrek Services) --&gt;
+&lt;img src="./logo-dimatrek-services.png" alt="Logo Dimatrek Services" /&gt;</pre>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT: NAVEGACIÓN, SIMULADOR WORKFLOW 10 ETAPAS Y EXPORT JSON    -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // ===================================================================
+      // 1. METADATOS DE CABECERA PARA LOS 8 APARTADOS DEL SIDEBAR
+      // ===================================================================
+      const VIEW_META = {
+        dashboard: {
+          eyebrow: 'DIMATREK SERVICES · PLATAFORMA LUMEN',
+          title: 'Dashboard',
+          subtitle: 'Resumen de la plataforma, sus componentes y el estado técnico del proyecto.'
+        },
+        workflow: {
+          eyebrow: 'GESTIÓN DEL PROCESO · SIMULADOR VISUAL',
+          title: 'Dimatrek Services | Workflow de servicio',
+          subtitle: 'Flujo de exploración isométrica, procesamiento de reparaciones y memoria narrativa.'
+        },
+        game: {
+          eyebrow: 'AVENTURA ISOMÉTRICA DE EXPLORACIÓN',
+          title: 'Juego Isométrico',
+          subtitle: 'Vista de referencia basada en el diseño de niveles y mecánicas de la Unidad M-4.'
+        },
+        backend: {
+          eyebrow: 'ARQUITECTURA DE SERVICIOS REST Y WSS',
+          title: 'Backend y API',
+          subtitle: 'Orquestación entre el cliente Unity, el Panel de Control y la base de datos.'
+        },
+        control: {
+          eyebrow: 'SUPERVISIÓN DE TELEMETRÍA Y NARRATIVA',
+          title: 'Panel de Control',
+          subtitle: 'Consola web para monitoreo de sectores restaurados y fragmentos de lore.'
+        },
+        database: {
+          eyebrow: 'MODELO CONCEPTUAL DE INFORMACIÓN',
+          title: 'Base de datos',
+          subtitle: 'Esquema relacional en PostgreSQL para el estado del mundo y recuerdos de M-4.'
+        },
+        infra: {
+          eyebrow: 'SERVICIOS Y DESPLIEGUE DEL ECOSISTEMA',
+          title: 'Infraestructura',
+          subtitle: 'Topología de contenedores Docker, caché Redis y observabilidad.'
+        },
+        docs: {
+          eyebrow: 'RECURSOS Y GUÍA DE INTEGRACIÓN',
+          title: 'Documentación',
+          subtitle: 'Especificaciones de arquitectura, exportación JSON y configuración de logos.'
+        }
+      };
+
+      // ===================================================================
+      // 2. DATOS DE LAS 10 ETAPAS DEL SIMULADOR DE WORKFLOW
+      // ===================================================================
+      const WORKFLOW_STEPS = [
+        {
+          num: '01',
+          arrow: '01 → 02',
+          short: 'Acceso M-4',
+          owner: 'Cliente Unity',
+          title: 'Inicialización de Sesión y Unidad M-4',
+          component: 'Cliente Isométrico · Unity / C#',
+          statusPill: 'Prototipo · simulación local',
+          color: 'mint',
+          cols: ['col-client'],
+          ports: ['p-client-out1'],
+          edge: null,
+          desc: 'El jugador inicia la sesión en la metrópolis robótica y la Unidad M-4 carga su estado energético inicial en el Distrito Industrial.',
+          input: 'ID Unidad M-4 + Token de sesión',
+          output: 'Carga de distrito y posición inicial',
+          op: 'Render local · sin llamada a servidor'
+        },
+        {
+          num: '02',
+          arrow: '02 → 03',
+          short: 'Distrito y nodo',
+          owner: 'Cliente Unity',
+          title: 'Exploración de Distrito y Detección de Anomalía',
+          component: 'Cliente Isométrico · Escáner M-4',
+          statusPill: 'Mecánica de exploración activa',
+          color: 'mint',
+          cols: ['col-client'],
+          ports: ['p-client-out1'],
+          edge: null,
+          desc: 'M-4 recorre el mapa isométrico y localiza el Reactor del Sector 04 con caída de tensión y circuitos desconectados.',
+          input: 'Coordenadas isométricas [X:14, Z:-8]',
+          output: 'Diagnóstico: Reactor SEC-04 al 35%',
+          op: 'Detección espacial en escena 3D'
+        },
+        {
+          num: '03',
+          arrow: '03 → 04',
+          short: 'Puzle circuito',
+          owner: 'Cliente Unity',
+          title: 'Calibración del Circuito Energético',
+          component: 'Cliente Isométrico · Módulo de Reparación',
+          statusPill: 'Interacción de puzle local',
+          color: 'mint',
+          cols: ['col-client'],
+          ports: ['p-client-out1'],
+          edge: null,
+          desc: 'El jugador alinea la frecuencia del núcleo [A-04] a 48Hz para restablecer la continuidad eléctrica del nodo.',
+          input: 'Selección de frecuencia: 48Hz',
+          output: 'Circuito cerrado · integridad 100%',
+          op: 'Validación visual inmediata en cliente'
+        },
+        {
+          num: '04',
+          arrow: '04 → 05',
+          short: 'Solicitud API',
+          owner: 'Unity → FastAPI',
+          title: 'Envío de Evento de Reparación al Backend',
+          component: 'Cliente Unity → Backend FastAPI',
+          statusPill: 'Flujo REST / JSON previsto',
+          color: 'violet',
+          cols: ['col-client', 'col-services'],
+          ports: ['p-client-out1', 'p-srv-in1'],
+          edge: 'client_to_api',
+          desc: 'El cliente isométrico transmite el paquete JSON con el resultado de la reparación hacia el endpoint POST /api/v1/m4/repairs.',
+          input: 'POST /m4/repairs { sector: "SEC-04" }',
+          output: 'Payload recibido en FastAPI',
+          op: 'Transmisión simulada · 18ms'
+        },
+        {
+          num: '05',
+          arrow: '05 → 06',
+          short: 'Validación API',
+          owner: 'FastAPI · Python',
+          title: 'Validación de Integridad y Reglas de Mundo',
+          component: 'Backend y API REST · FastAPI',
+          statusPill: 'Procesamiento en servicio',
+          color: 'violet',
+          cols: ['col-services'],
+          ports: ['p-srv-in1', 'p-srv-db-out'],
+          edge: null,
+          desc: 'FastAPI verifica que la solución del circuito sea válida, evita duplicados y determina qué fragmento de lore corresponde desbloquear.',
+          input: 'Payload de reparación + JWT',
+          output: 'Mutación aprobada + Lore #04 asignado',
+          op: 'Lógica de dominio en Python async'
+        },
+        {
+          num: '06',
+          arrow: '06 → 07',
+          short: 'Commit DB',
+          owner: 'FastAPI → PostgreSQL',
+          title: 'Persistencia de Estado y Memoria en PostgreSQL',
+          component: 'Backend FastAPI → Persistencia Datos',
+          statusPill: 'Escritura transaccional',
+          color: 'amber',
+          cols: ['col-services', 'col-db'],
+          ports: ['p-srv-db-out', 'p-db-in'],
+          edge: 'api_to_db',
+          desc: 'Se actualiza el estado del Sector 04 a ONLINE, se registra la bitácora de reparación y se marca el recuerdo como desbloqueado.',
+          input: 'UPDATE sectores SET status="ONLINE"',
+          output: 'Commit confirmado en PostgreSQL',
+          op: 'Transacción ACID simulada'
+        },
+        {
+          num: '07',
+          arrow: '07 → 08',
+          short: 'Consulta Lore',
+          owner: 'PostgreSQL → FastAPI',
+          title: 'Recuperación de Fragmento Narrativo y Progreso',
+          component: 'Persistencia Datos → Backend FastAPI',
+          statusPill: 'Lectura de estado actualizado',
+          color: 'amber',
+          cols: ['col-db', 'col-services'],
+          ports: ['p-db-out', 'p-srv-db-in'],
+          edge: 'db_to_api',
+          desc: 'La base de datos devuelve el texto/audio del recuerdo recuperado y el nuevo porcentaje global de restauración de la metrópolis.',
+          input: 'SELECT lore, progreso FROM mundo',
+          output: 'Recuerdo "El Primer Encendido" + 70%',
+          op: 'Consulta relacional consolidada'
+        },
+        {
+          num: '08',
+          arrow: '08 → 09',
+          short: 'Respuesta M-4',
+          owner: 'FastAPI → Unity',
+          title: 'Sincronización Visual e Iluminación en el Juego',
+          component: 'Backend FastAPI → Cliente Isométrico',
+          statusPill: 'Respuesta al cliente 3D',
+          color: 'mint',
+          cols: ['col-services', 'col-client'],
+          ports: ['p-srv-out', 'p-client-in'],
+          edge: 'api_to_client',
+          desc: 'El juego recibe la confirmación, enciende las luminarias del Sector 04 en verde menta y reproduce el recuerdo de M-4.',
+          input: '200 OK { lights: true, memory: "MEM_04" }',
+          output: 'Sector iluminado + cinemática M-4',
+          op: 'Actualización reactiva en escena'
+        },
+        {
+          num: '09',
+          arrow: '09 → 10',
+          short: 'Telemetría UI',
+          owner: 'FastAPI → Panel Web',
+          title: 'Actualización de Métricas en Panel de Control',
+          component: 'Servicios → Panel de Control React',
+          statusPill: 'Monitoreo en tiempo real',
+          color: 'cyan',
+          cols: ['col-services'],
+          ports: ['p-srv-in2'],
+          edge: null,
+          desc: 'El Panel de Control React actualiza los indicadores de restauración por distrito y registra la telemetría de la sesión.',
+          input: 'Evento WSS: SECTOR_04_RESTORED',
+          output: 'Dashboard actualizado al 70%',
+          op: 'Renderizado de métricas SPA'
+        },
+        {
+          num: '10',
+          arrow: '10 · FIN',
+          short: 'Ciclo completo',
+          owner: 'Ecosistema Lumen',
+          title: 'Ciclo de Restauración Completado y Auditado',
+          component: 'Dimatrek Services · Arquitectura Integral',
+          statusPill: 'Todos los nodos sincronizados',
+          color: 'mint',
+          cols: ['col-client', 'col-services', 'col-db'],
+          ports: ['p-client-out1', 'p-srv-in1', 'p-srv-db-out', 'p-db-in'],
+          edge: null,
+          desc: 'El flujo entre el juego isométrico Unity, los servicios FastAPI, el Panel de Control React y PostgreSQL queda completamente sincronizado.',
+          input: 'Estado global consistente',
+          output: '10/10 etapas verificadas',
+          op: 'Simulación completada con éxito'
+        }
+      ];
+
+      // Conexiones Bézier entre las 3 columnas grandes
+      const CONNECTIONS = [
+        { id: 'client_to_api', from: 'p-client-out1', to: 'p-srv-in1' },
+        { id: 'api_to_client', from: 'p-srv-out', to: 'p-client-in' },
+        { id: 'api_to_db', from: 'p-srv-db-out', to: 'p-db-in' },
+        { id: 'db_to_api', from: 'p-db-out', to: 'p-srv-db-in' }
+      ];
+
+      // ===================================================================
+      // 3. ESTADO DEL SIMULADOR
+      // ===================================================================
+      let currentStep = 0;
+      let isPlaying = false;
+      let timerId = null;
+      let animId = null;
+      let stepDelay = 2200;
+      const edgePaths = {};
+
+      // ===================================================================
+      // 4. NAVEGACIÓN ENTRE LOS 8 APARTADOS DEL SIDEBAR
+      // ===================================================================
+      function navigateToView(viewId) {
+        document.querySelectorAll('.view-section').forEach(sec => {
+          sec.classList.toggle('hidden', sec.id !== `view-${viewId}`);
+        });
+
+        document.querySelectorAll('.sidebar-nav-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.view === viewId);
+        });
+
+        const meta = VIEW_META[viewId] || VIEW_META.dashboard;
+        document.getElementById('header-eyebrow').innerHTML = `
+          <span class="w-1.5 h-1.5 rounded-full bg-[#5ef0c5]"></span>
+          <span>${meta.eyebrow}</span>
+        `;
+        document.getElementById('header-view-title').textContent = meta.title;
+        document.getElementById('header-view-subtitle').textContent = meta.subtitle;
+
+        // Mostrar badges extra en cabecera cuando estamos en Workflow
+        const wfBadges = document.getElementById('workflow-header-badges');
+        if (wfBadges) {
+          wfBadges.classList.toggle('hidden', viewId !== 'workflow');
+          wfBadges.classList.toggle('xl:flex', viewId === 'workflow');
+        }
+
+        closeMobileSidebar();
+
+        if (viewId === 'workflow') {
+          requestAnimationFrame(() => {
+            drawWorkflowSVG();
+            goToStep(currentStep);
+          });
+        }
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.querySelectorAll('.sidebar-nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => navigateToView(btn.dataset.view));
+      });
+
+      document.getElementById('btn-open-workflow').addEventListener('click', () => {
+        navigateToView('workflow');
+      });
+
+      document.querySelectorAll('.component-card, .doc-jump-btn').forEach(el => {
+        el.addEventListener('click', () => {
+          if (el.dataset.jump) navigateToView(el.dataset.jump);
+        });
+      });
+
+      // ===================================================================
+      // 5. SIDEBAR MÓVIL
+      // ===================================================================
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+
+      function openMobileSidebar() {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      }
+      function closeMobileSidebar() {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+
+      document.getElementById('btn-mobile-menu').addEventListener('click', openMobileSidebar);
+      backdrop.addEventListener('click', closeMobileSidebar);
+
+      // ===================================================================
+      // 6. SIMULADOR DE WORKFLOW: 10 ETAPAS + CURVAS BÉZIER DINÁMICAS
+      // ===================================================================
+      function initStepPills() {
+        const container = document.getElementById('step-pills-container');
+        container.innerHTML = '';
+        WORKFLOW_STEPS.forEach((s, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'step-pill p-2.5 rounded-xl border text-left transition-all flex flex-col justify-between';
+          btn.innerHTML = `
+            <span class="pill-arrow font-mono text-[10px] font-bold">${s.arrow}</span>
+            <span class="pill-label text-xs font-bold mt-1 truncate">${s.short}</span>
+            <span class="pill-owner font-mono text-[9px] mt-0.5 truncate opacity-75">${s.owner}</span>
+          `;
+          btn.addEventListener('click', () => {
+            stopAutoPlay();
+            goToStep(idx);
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function drawWorkflowSVG() {
+        const canvas = document.getElementById('diagram-canvas');
+        const edgesLayer = document.getElementById('svg-edges-layer');
+        if (!canvas || !edgesLayer) return;
+
+        const cRect = canvas.getBoundingClientRect();
+        if (cRect.width === 0) return;
+
+        edgesLayer.innerHTML = '';
+
+        CONNECTIONS.forEach(conn => {
+          const p1 = document.getElementById(conn.from);
+          const p2 = document.getElementById(conn.to);
+          if (!p1 || !p2) return;
+
+          const r1 = p1.getBoundingClientRect();
+          const r2 = p2.getBoundingClientRect();
+
+          const x1 = (r1.left + r1.width / 2) - cRect.left;
+          const y1 = (r1.top + r1.height / 2) - cRect.top;
+          const x2 = (r2.left + r2.width / 2) - cRect.left;
+          const y2 = (r2.top + r2.height / 2) - cRect.top;
+
+          const dx = (x2 - x1) * 0.5;
+          const d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+
+          const base = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          base.setAttribute('d', d);
+          base.setAttribute('class', 'svg-edge-base');
+          base.setAttribute('marker-end', 'url(#mk-muted)');
+          edgesLayer.appendChild(base);
+
+          const active = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          active.setAttribute('d', d);
+          active.setAttribute('class', 'svg-edge-active opacity-0 transition-opacity duration-200');
+          edgesLayer.appendChild(active);
+
+          edgePaths[conn.id] = { base, active };
+        });
+      }
+
+      function getColorHex(colorKey) {
+        if (colorKey === 'cyan') return '#38bdf8';
+        if (colorKey === 'violet') return '#818cf8';
+        if (colorKey === 'amber') return '#f59e0b';
+        return '#5ef0c5';
+      }
+
+      function runPacketAnimation(edgeId, colorKey) {
+        if (animId) {
+          cancelAnimationFrame(animId);
+          animId = null;
+        }
+        const pktGroup = document.getElementById('svg-packet');
+        const pktRing = document.getElementById('pkt-ring');
+        const pktDot = document.getElementById('pkt-dot');
+
+        if (!edgeId || !edgePaths[edgeId]) {
+          pktGroup.classList.add('opacity-0');
+          return;
+        }
+
+        const pathEl = edgePaths[edgeId].active;
+        const len = pathEl.getTotalLength();
+        if (!len) return;
+
+        const hex = getColorHex(colorKey);
+        pktRing.setAttribute('fill', hex);
+        pktDot.setAttribute('fill', hex);
+        pktGroup.classList.remove('opacity-0');
+
+        const duration = 1100;
+        let start = null;
+
+        function tick(ts) {
+          if (!start) start = ts;
+          const t = ((ts - start) % duration) / duration;
+          const pt = pathEl.getPointAtLength(t * len);
+          pktGroup.setAttribute('transform', `translate(${pt.x}, ${pt.y})`);
+          animId = requestAnimationFrame(tick);
+        }
+        animId = requestAnimationFrame(tick);
+      }
+
+      function goToStep(index) {
+        currentStep = (index + WORKFLOW_STEPS.length) % WORKFLOW_STEPS.length;
+        const step = WORKFLOW_STEPS[currentStep];
+
+        // 1. Píldoras de las 10 etapas (borde verde menta luminoso en activa)
+        document.querySelectorAll('.step-pill').forEach((el, idx) => {
+          const arrowEl = el.querySelector('.pill-arrow');
+          if (idx === currentStep) {
+            el.className = 'step-pill p-2.5 rounded-xl border-2 border-[#5ef0c5] bg-[#5ef0c5]/12 text-slate-900 dark:text-white text-left transition-all flex flex-col justify-between shadow-md shadow-[#5ef0c5]/15';
+            arrowEl.className = 'pill-arrow font-mono text-[10px] font-bold text-emerald-700 dark:text-[#5ef0c5]';
+          } else {
+            el.className = 'step-pill p-2.5 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50/70 dark:bg-[#081014] text-slate-600 dark:text-slate-400 hover:border-[#5ef0c5]/40 text-left transition-all flex flex-col justify-between';
+            arrowEl.className = 'pill-arrow font-mono text-[10px] font-bold text-slate-400 dark:text-slate-500';
+          }
+        });
+
+        // 2. Resaltar columnas activas
+        ['col-client', 'col-services', 'col-db'].forEach(colId => {
+          const el = document.getElementById(colId);
+          el.classList.remove('active-mint', 'active-cyan', 'active-violet', 'active-amber');
+          if (step.cols.includes(colId)) {
+            el.classList.add(`active-${step.color}`);
+          }
+        });
+
+        // 3. Puertos
+        document.querySelectorAll('.node-port').forEach(p => {
+          p.classList.remove('glow-mint', 'glow-cyan', 'glow-violet', 'glow-amber');
+          if (step.ports.includes(p.id)) {
+            p.classList.add(`glow-${step.color}`);
+          }
+        });
+
+        // 4. Curva SVG activa
+        const hex = getColorHex(step.color);
+        CONNECTIONS.forEach(c => {
+          const paths = edgePaths[c.id];
+          if (!paths) return;
+          if (c.id === step.edge) {
+            paths.active.style.stroke = hex;
+            paths.active.setAttribute('marker-end', `url(#mk-${step.color})`);
+            paths.active.classList.remove('opacity-0');
+            paths.active.classList.add('opacity-100');
+          } else {
+            paths.active.classList.remove('opacity-100');
+            paths.active.classList.add('opacity-0');
+          }
+        });
+
+        runPacketAnimation(step.edge, step.color);
+
+        // 5. Actualizar panel inferior de detalle de etapa
+        document.getElementById('insp-stage-num').textContent = `ETAPA ${step.num}`;
+        document.getElementById('insp-title').textContent = step.title;
+        document.getElementById('insp-component').textContent = step.component;
+        document.getElementById('insp-status-pill').textContent = step.statusPill;
+        document.getElementById('insp-desc').textContent = step.desc;
+        document.getElementById('insp-input').textContent = step.input;
+        document.getElementById('insp-output').textContent = step.output;
+        document.getElementById('insp-op').textContent = step.op;
+      }
+
+      function startAutoPlay() {
+        if (isPlaying) return;
+        isPlaying = true;
+        timerId = setInterval(() => goToStep(currentStep + 1), stepDelay);
+      }
+
+      function stopAutoPlay() {
+        isPlaying = false;
+        if (timerId) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+      }
+
+      document.getElementById('btn-step-play').addEventListener('click', startAutoPlay);
+      document.getElementById('btn-step-pause').addEventListener('click', stopAutoPlay);
+      document.getElementById('btn-step-reset').addEventListener('click', () => {
+        stopAutoPlay();
+        goToStep(0);
+      });
+      document.getElementById('btn-step-prev').addEventListener('click', () => {
+        stopAutoPlay();
+        goToStep(currentStep - 1);
+      });
+      document.getElementById('btn-step-next').addEventListener('click', () => {
+        stopAutoPlay();
+        goToStep(currentStep + 1);
+      });
+
+      document.getElementById('sim-speed-select').addEventListener('change', function () {
+        stepDelay = parseInt(this.value, 10) || 2200;
+        if (isPlaying) {
+          stopAutoPlay();
+          startAutoPlay();
+        }
+      });
+
+      // Pantalla completa del workflow
+      let isWfFullscreen = false;
+      document.getElementById('btn-wf-fullscreen').addEventListener('click', function () {
+        const wfSection = document.getElementById('view-workflow');
+        isWfFullscreen = !isWfFullscreen;
+        wfSection.classList.toggle('workflow-fullscreen', isWfFullscreen);
+        this.textContent = isWfFullscreen ? 'Salir pantalla completa' : 'Pantalla completa';
+        requestAnimationFrame(() => {
+          drawWorkflowSVG();
+          goToStep(currentStep);
+        });
+      });
+
+      // Mini-interacción de calibración de frecuencia dentro de la columna Cliente M-4
+      document.querySelectorAll('.wf-freq-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+          const freq = this.dataset.freq;
+          document.querySelectorAll('.wf-freq-btn').forEach(b => {
+            b.className = 'wf-freq-btn px-2.5 py-1 rounded font-mono text-xs font-bold border border-white/15 bg-white/5 text-slate-400 hover:text-white';
+          });
+          this.className = 'wf-freq-btn px-2.5 py-1 rounded font-mono text-xs font-bold border border-[#5ef0c5] bg-[#5ef0c5]/20 text-[#5ef0c5]';
+          document.getElementById('wf-circuit-badge').textContent = `FRECUENCIA: ${freq}`;
+          document.getElementById('wf-circuit-target').textContent = freq === '48Hz' ? 'SINCRONIZADO' : 'CALIBRANDO';
+          document.getElementById('wf-progress-text').textContent = freq === '48Hz' ? '100% ✓' : '70% ✓';
+          document.getElementById('wf-progress-bar').style.width = freq === '48Hz' ? '100%' : '70%';
+        });
+      });
+
+      // ===================================================================
+      // 7. DOCUMENTACIÓN: GUÍA DE LOGOS Y DESCARGA DE WORKFLOW JSON
+      // ===================================================================
+      document.getElementById('btn-toggle-logo-guide').addEventListener('click', () => {
+        const box = document.getElementById('logo-guide-box');
+        box.classList.toggle('hidden');
+      });
+
+      document.getElementById('btn-download-json').addEventListener('click', () => {
+        const payload = {
+          organization: 'Dimatrek Services',
+          project: 'Lumen — Unidad M-4',
+          version: '2.0',
+          architecture: {
+            client: 'Unity / C# (Isometric 3D)',
+            backend: 'FastAPI / Python (REST & WebSockets)',
+            control_panel: 'React / Vite SPA',
+            database: 'PostgreSQL + Redis'
+          },
+          steps: WORKFLOW_STEPS.map(s => ({
+            step: s.num,
+            title: s.title,
+            component: s.component,
+            input: s.input,
+            output: s.output
+          }))
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'dimatrek_lumen_workflow.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      });
+
+      // ===================================================================
+      // 8. TEMA OSCURO / CLARO E IMPRESIÓN
+      // ===================================================================
+      document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        document.getElementById('theme-label').textContent = isDark ? 'Modo Oscuro' : 'Modo Claro';
+        document.getElementById('theme-dot').className = isDark
+          ? 'w-2 h-2 rounded-full bg-[#5ef0c5]'
+          : 'w-2 h-2 rounded-full bg-emerald-600';
+      });
+
+      document.getElementById('btn-print').addEventListener('click', () => window.print());
+
+      // ===================================================================
+      // 9. INICIALIZACIÓN Y RESIZE OBSERVER
+      // ===================================================================
+      const diagramEl = document.getElementById('diagram-canvas');
+      if (diagramEl && 'ResizeObserver' in window) {
+        const ro = new ResizeObserver(() => {
+          if (!document.getElementById('view-workflow').classList.contains('hidden')) {
+            drawWorkflowSVG();
+            goToStep(currentStep);
+          }
+        });
+        ro.observe(diagramEl);
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        initStepPills();
+        goToStep(0);
+      });
+    })();
+  </script>
+</body>
+</html>

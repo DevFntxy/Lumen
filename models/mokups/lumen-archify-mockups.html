@@ -1,0 +1,2343 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark" data-preset="classic">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LUMEN PWA — Interactive Mockup Map (Archify Style)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================
+       ARCHIFY DESIGN TOKENS — Themes & Visual Presets
+       ========================================================== */
+    :root,
+    [data-theme="dark"] {
+      --bg: #020617;
+      --grid: #1e293b;
+      --canvas-dot: rgba(148, 163, 184, 0.18);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #475569;
+      --text-faint: #7d8da1;
+
+      --panel: rgba(15, 23, 42, 0.78);
+      --panel-solid: #0f172a;
+      --panel-border: #1e293b;
+      --lane-fill: rgba(15, 23, 42, 0.32);
+      --lane-stroke: #334155;
+
+      --arrow: #64748b;
+      --arrow-emphasis: #34d399;
+      --mask: #0f172a;
+
+      --frontend-fill: rgba(8, 51, 68, 0.42);
+      --frontend-stroke: #22d3ee;
+      --backend-fill: rgba(6, 78, 59, 0.42);
+      --backend-stroke: #34d399;
+      --database-fill: rgba(76, 29, 149, 0.42);
+      --database-stroke: #a78bfa;
+      --security-fill: rgba(136, 19, 55, 0.42);
+      --security-stroke: #fb7185;
+      --cloud-fill: rgba(120, 53, 15, 0.32);
+      --cloud-stroke: #fbbf24;
+
+      --toolbar-bg: rgba(15, 23, 42, 0.84);
+      --toolbar-border: #334155;
+      --toolbar-text: #e2e8f0;
+      --toolbar-hover: rgba(30, 41, 59, 0.95);
+      --toolbar-menu-bg: #0f172a;
+
+      /* Lumen PWA Screen Tokens */
+      --lumen-bg: #121212;
+      --lumen-card: #181818;
+      --lumen-header: #262626;
+      --lumen-red-hdr: #6e1c24;
+      --lumen-red: #d92b3a;
+      --lumen-red-dark: #8f1d27;
+      --lumen-border: #4a4a4a;
+      --lumen-text: #f2f2f2;
+      --lumen-muted: #9e9e9e;
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f5f7;
+      --grid: #e2e8f0;
+      --canvas-dot: #cbd5e1;
+      --text: #111827;
+      --text-muted: #5b6474;
+      --text-dim: #9aa3b2;
+      --text-faint: #6b7280;
+
+      --panel: rgba(255, 255, 255, 0.92);
+      --panel-solid: #ffffff;
+      --panel-border: #e5e7eb;
+      --lane-fill: rgba(248, 250, 252, 0.72);
+      --lane-stroke: #cbd5e1;
+
+      --arrow: #94a3b8;
+      --arrow-emphasis: #059669;
+      --mask: #ffffff;
+
+      --frontend-fill: rgba(34, 211, 238, 0.14);
+      --frontend-stroke: #0891b2;
+      --backend-fill: rgba(52, 211, 153, 0.16);
+      --backend-stroke: #059669;
+      --database-fill: rgba(167, 139, 250, 0.18);
+      --database-stroke: #7c3aed;
+      --security-fill: rgba(251, 113, 133, 0.14);
+      --security-stroke: #e11d48;
+      --cloud-fill: rgba(251, 191, 36, 0.16);
+      --cloud-stroke: #d97706;
+
+      --toolbar-bg: rgba(255, 255, 255, 0.92);
+      --toolbar-border: #cbd5e1;
+      --toolbar-text: #334155;
+      --toolbar-hover: #ffffff;
+      --toolbar-menu-bg: #ffffff;
+    }
+
+    [data-preset="signal-flow"][data-theme="dark"] {
+      --bg: #030711;
+      --grid: #15233a;
+      --panel: rgba(6, 14, 28, 0.84);
+      --panel-border: #1d3350;
+      --lane-fill: rgba(9, 22, 40, 0.5);
+      --lane-stroke: #2c4564;
+      --arrow: #7890ad;
+      --arrow-emphasis: #2dd4bf;
+      --toolbar-bg: rgba(7, 16, 30, 0.88);
+      --toolbar-border: #29415f;
+    }
+
+    [data-preset="blueprint"][data-theme="dark"] {
+      --bg: #071326;
+      --grid: #163055;
+      --canvas-dot: rgba(96, 165, 250, 0.25);
+      --panel: rgba(10, 25, 48, 0.82);
+      --panel-border: #1e4273;
+      --lane-fill: rgba(12, 31, 61, 0.42);
+      --lane-stroke: #2a558e;
+      --arrow-emphasis: #60a5fa;
+      --toolbar-bg: rgba(10, 25, 48, 0.88);
+      --toolbar-border: #254f85;
+    }
+
+    [data-preset="editorial"][data-theme="dark"] {
+      --bg: #121110;
+      --grid: #292524;
+      --canvas-dot: rgba(214, 211, 209, 0.15);
+      --panel: rgba(28, 25, 23, 0.85);
+      --panel-border: #44403c;
+      --lane-fill: rgba(28, 25, 23, 0.45);
+      --lane-stroke: #57534e;
+      --arrow-emphasis: #f59e0b;
+      --toolbar-bg: rgba(28, 25, 23, 0.9);
+      --toolbar-border: #57534e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================
+       CANVAS BACKGROUND (Archify Dotted Grid)
+       ========================================================== */
+    #viewport {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      cursor: grab;
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--canvas-dot) 1.2px, transparent 1.2px);
+      background-size: 24px 24px;
+    }
+
+    #viewport.is-panning {
+      cursor: grabbing;
+    }
+
+    #world {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4400px;
+      height: 2600px;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    /* ==========================================================
+       ARCHIFY FLOATING TOOLBAR (Top Right)
+       ========================================================== */
+    .toolbar {
+      position: fixed;
+      top: 14px;
+      right: 16px;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      background: var(--toolbar-bg);
+      border: 1px solid var(--toolbar-border);
+      border-radius: 12px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+      font-size: 12px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .toolbar-sep {
+      width: 1px;
+      height: 18px;
+      background: var(--toolbar-border);
+      margin: 0 2px;
+    }
+
+    .toolbar button {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--toolbar-text);
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .toolbar button:hover {
+      background: var(--toolbar-hover);
+      border-color: var(--toolbar-border);
+    }
+
+    .toolbar button.is-active {
+      background: rgba(34, 211, 238, 0.14);
+      border-color: var(--frontend-stroke);
+      color: var(--frontend-stroke);
+    }
+
+    .kbd-hint {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-muted);
+    }
+
+    .preset-wrap {
+      position: relative;
+    }
+
+    .preset-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 230px;
+      padding: 6px;
+      background: var(--toolbar-menu-bg);
+      border: 1px solid var(--toolbar-border);
+      border-radius: 12px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      z-index: 80;
+    }
+
+    .preset-menu.open {
+      display: flex;
+    }
+
+    .preset-option {
+      display: flex !important;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      height: auto !important;
+      padding: 8px 10px !important;
+      text-align: left;
+      border-radius: 8px;
+    }
+
+    .preset-option strong {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .preset-option small {
+      display: block;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================
+       ARCHIFY TOP-LEFT HEADER & LEGEND CARD
+       ========================================================== */
+    .archify-header-card {
+      position: fixed;
+      top: 14px;
+      left: 16px;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 16px;
+      background: var(--toolbar-bg);
+      border: 1px solid var(--toolbar-border);
+      border-radius: 12px;
+      backdrop-filter: blur(12px);
+      max-width: 340px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+    }
+
+    .archify-header-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .archify-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(217, 43, 58, 0.18);
+      border: 1px solid #d92b3a;
+      color: #fb7185;
+      letter-spacing: 0.06em;
+    }
+
+    .archify-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .archify-subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .archify-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 4px;
+      border-top: 1px solid var(--panel-border);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+      transition: background 0.15s;
+    }
+
+    .legend-item:hover {
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text);
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    /* ==========================================================
+       LEFT NODE OUTLINE (Archify Screen Navigator)
+       ========================================================== */
+    .node-outline {
+      position: fixed;
+      left: 16px;
+      top: 148px;
+      bottom: 16px;
+      width: 224px;
+      z-index: 45;
+      display: flex;
+      flex-direction: column;
+      background: var(--toolbar-bg);
+      border: 1px solid var(--toolbar-border);
+      border-radius: 12px;
+      backdrop-filter: blur(12px);
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .node-outline.is-collapsed {
+      transform: translateX(-260px);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .outline-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--panel-border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .outline-search {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--panel-border);
+    }
+
+    .outline-search input {
+      width: 100%;
+      padding: 6px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--panel-border);
+      background: rgba(15, 23, 42, 0.45);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      outline: none;
+    }
+
+    [data-theme="light"] .outline-search input {
+      background: #f8fafc;
+    }
+
+    .outline-search input:focus {
+      border-color: var(--frontend-stroke);
+    }
+
+    .outline-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .outline-group-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-faint);
+      text-transform: uppercase;
+      padding: 8px 6px 3px;
+    }
+
+    .outline-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--toolbar-text);
+      font-size: 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+
+    .outline-btn:hover {
+      background: rgba(148, 163, 184, 0.12);
+    }
+
+    .outline-btn.is-active {
+      background: rgba(34, 211, 238, 0.14);
+      border-color: var(--frontend-stroke);
+      color: var(--frontend-stroke);
+      font-weight: 600;
+    }
+
+    .outline-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================
+       RIGHT INSPECTOR DRAWER (Archify Detail Panel)
+       ========================================================== */
+    .inspector {
+      position: fixed;
+      top: 64px;
+      right: 16px;
+      bottom: 16px;
+      width: 310px;
+      z-index: 55;
+      background: var(--toolbar-bg);
+      border: 1px solid var(--toolbar-border);
+      border-radius: 12px;
+      backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.32);
+      transform: translateX(350px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.22s ease, opacity 0.22s ease;
+    }
+
+    .inspector.is-open {
+      transform: translateX(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .inspector-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--panel-border);
+    }
+
+    .inspector-head h3 {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .inspector-close {
+      background: transparent;
+      border: 1px solid var(--panel-border);
+      color: var(--text-muted);
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .inspector-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: 12px;
+    }
+
+    .insp-section-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-faint);
+      margin-bottom: 6px;
+    }
+
+    .insp-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 6px 9px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--panel-border);
+      color: var(--frontend-stroke);
+      word-break: break-all;
+    }
+
+    [data-theme="light"] .insp-code {
+      background: #f1f5f9;
+    }
+
+    .insp-link-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .insp-link-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--panel-border);
+      background: rgba(148, 163, 184, 0.08);
+      color: var(--text);
+      font-size: 11px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .insp-link-btn:hover {
+      border-color: var(--frontend-stroke);
+      color: var(--frontend-stroke);
+    }
+
+    /* ==========================================================
+       BOTTOM ZOOM & STATUS BAR
+       ========================================================== */
+    .zoom-pill {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      background: var(--toolbar-bg);
+      border: 1px solid var(--toolbar-border);
+      border-radius: 999px;
+      backdrop-filter: blur(12px);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .zoom-pill button {
+      background: transparent;
+      border: none;
+      color: var(--toolbar-text);
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+    }
+
+    .zoom-pill button:hover {
+      background: rgba(148, 163, 184, 0.16);
+    }
+
+    /* ==========================================================
+       ARCHIFY BOUNDARY ZONES (Swimlanes / Groups on Canvas)
+       ========================================================== */
+    .arch-boundary {
+      position: absolute;
+      border-radius: 18px;
+      border: 1.5px dashed var(--lane-stroke);
+      background: var(--lane-fill);
+      pointer-events: none;
+    }
+
+    .arch-boundary__label {
+      position: absolute;
+      top: -12px;
+      left: 18px;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: var(--bg);
+      border: 1px solid var(--lane-stroke);
+      color: var(--text-muted);
+    }
+
+    .arch-boundary--auth { border-color: var(--security-stroke); }
+    .arch-boundary--auth .arch-boundary__label { color: var(--security-stroke); border-color: var(--security-stroke); }
+
+    .arch-boundary--core { border-color: var(--frontend-stroke); }
+    .arch-boundary--core .arch-boundary__label { color: var(--frontend-stroke); border-color: var(--frontend-stroke); }
+
+    .arch-boundary--campaign { border-color: var(--backend-stroke); }
+    .arch-boundary--campaign .arch-boundary__label { color: var(--backend-stroke); border-color: var(--backend-stroke); }
+
+    .arch-boundary--system { border-color: var(--database-stroke); }
+    .arch-boundary--system .arch-boundary__label { color: var(--database-stroke); border-color: var(--database-stroke); }
+
+    /* ==========================================================
+       SVG FLOW LAYER (Archify Connectors & Animated Trace)
+       ========================================================== */
+    #flow-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .flow-edge {
+      fill: none;
+      stroke: var(--arrow);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke 0.2s, stroke-width 0.2s, opacity 0.2s;
+    }
+
+    .flow-edge--dashed {
+      stroke-dasharray: 6 5;
+    }
+
+    .flow-edge.is-highlighted {
+      stroke: var(--arrow-emphasis);
+      stroke-width: 3;
+      filter: drop-shadow(0 0 6px var(--arrow-emphasis));
+    }
+
+    .flow-edge.is-dimmed {
+      opacity: 0.2;
+    }
+
+    .flow-trace {
+      fill: none;
+      stroke: var(--arrow-emphasis);
+      stroke-width: 2.5;
+      stroke-dasharray: 10 24;
+      stroke-linecap: round;
+      opacity: 0;
+      animation: traceFlow 1.8s linear infinite;
+    }
+
+    body.motion-live .flow-trace {
+      opacity: 0.9;
+    }
+
+    @keyframes traceFlow {
+      from { stroke-dashoffset: 34; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    .edge-label-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      fill: var(--text-muted);
+    }
+
+    .edge-label-bg {
+      fill: var(--mask);
+      stroke: var(--panel-border);
+      stroke-width: 1;
+      rx: 5;
+    }
+
+    /* ==========================================================
+       MOCKUP NODE WRAPPER (Archify Card + Lumen Device Frame)
+       ========================================================== */
+    .mockup-node {
+      position: absolute;
+      width: 310px;
+      border-radius: 16px;
+      background: var(--panel);
+      border: 1.5px solid var(--panel-border);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(8px);
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+      overflow: hidden;
+    }
+
+    .mockup-node:hover {
+      border-color: var(--frontend-stroke);
+    }
+
+    .mockup-node.is-selected {
+      border-color: var(--frontend-stroke);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.22), 0 22px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .mockup-node--auth { border-top: 3px solid var(--security-stroke); }
+    .mockup-node--core { border-top: 3px solid var(--frontend-stroke); }
+    .mockup-node--campaign { border-top: 3px solid var(--backend-stroke); }
+    .mockup-node--system { border-top: 3px solid var(--database-stroke); }
+
+    .node-arch-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--panel-border);
+      background: rgba(15, 23, 42, 0.45);
+      cursor: pointer;
+    }
+
+    [data-theme="light"] .node-arch-bar {
+      background: rgba(241, 245, 249, 0.85);
+    }
+
+    .node-arch-bar__title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .node-arch-bar__route {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      color: var(--text-muted);
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(148, 163, 184, 0.12);
+    }
+
+    /* ==========================================================
+       LUMEN PWA DEVICE SCREEN (Faithful Pixel-Terminal UI)
+       ========================================================== */
+    .phone-screen {
+      background: var(--lumen-bg);
+      color: var(--lumen-text);
+      font-family: 'Silkscreen', 'JetBrains Mono', monospace;
+      font-size: 11px;
+      min-height: 410px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .phone-screen.crt-on::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.03) 0px,
+        rgba(255, 255, 255, 0.03) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+    }
+
+    .phone-statusbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      color: #888;
+      background: #0b0b0b;
+      border-bottom: 1px solid #242424;
+    }
+
+    .phone-body {
+      flex: 1;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .l-panel {
+      border: 2px solid var(--lumen-border);
+      background: var(--lumen-card);
+    }
+
+    .l-panel--accent {
+      border-color: var(--lumen-red);
+    }
+
+    .l-panel__hdr {
+      padding: 5px 9px;
+      background: var(--lumen-header);
+      border-bottom: 2px solid var(--lumen-border);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .l-panel--accent .l-panel__hdr {
+      background: var(--lumen-red-hdr);
+      border-bottom-color: var(--lumen-red);
+    }
+
+    .l-panel__body {
+      padding: 9px;
+    }
+
+    .l-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 7px 10px;
+      background: var(--lumen-red);
+      border: 2px solid #ff6b77;
+      color: #fff;
+      font-family: 'Silkscreen', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s, filter 0.15s;
+    }
+
+    .l-btn:hover {
+      filter: brightness(1.12);
+    }
+
+    .l-btn:active {
+      transform: translateY(1px);
+    }
+
+    .l-btn--ghost {
+      background: #222;
+      border-color: #555;
+      color: #ddd;
+    }
+
+    .l-input {
+      width: 100%;
+      padding: 6px 8px;
+      background: #101010;
+      border: 1.5px solid #444;
+      color: #f2f2f2;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+    }
+
+    .l-segmented {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 2px;
+      margin: 6px 0;
+    }
+
+    .l-seg-cell {
+      height: 8px;
+      background: #2a2a2a;
+      border: 1px solid #3a3a3a;
+    }
+
+    .l-seg-cell.filled {
+      background: var(--lumen-red);
+      border-color: #ff6b77;
+    }
+
+    .l-shortcut {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 8px 10px;
+      background: #1a1a1a;
+      border: 1.5px solid #3d3d3d;
+      color: var(--lumen-text);
+      text-align: left;
+      cursor: pointer;
+      font-family: 'Silkscreen', monospace;
+    }
+
+    .l-shortcut:hover {
+      border-color: var(--lumen-red);
+      background: #221618;
+    }
+
+    .l-shortcut__title {
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .l-shortcut__sub {
+      font-size: 9px;
+      color: var(--lumen-muted);
+      margin-top: 2px;
+    }
+
+    .l-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+
+    .l-tabs--3 {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    .l-tab {
+      padding: 5px 4px;
+      background: #1a1a1a;
+      border: 1.5px solid #3d3d3d;
+      color: var(--lumen-muted);
+      font-family: 'Silkscreen', monospace;
+      font-size: 9px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .l-tab.active {
+      background: var(--lumen-red-hdr);
+      border-color: var(--lumen-red);
+      color: #fff;
+    }
+
+    .l-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .l-back-btn {
+      width: 26px;
+      height: 26px;
+      background: #202020;
+      border: 1.5px solid #4a4a4a;
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .l-back-btn:hover {
+      border-color: var(--lumen-red);
+    }
+
+    .l-bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background: #151515;
+      border-top: 2px solid #383838;
+      padding: 4px 2px;
+    }
+
+    .l-nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 4px 2px;
+      background: transparent;
+      border: none;
+      color: #888;
+      font-family: 'Silkscreen', monospace;
+      font-size: 8px;
+      cursor: pointer;
+    }
+
+    .l-nav-item.active {
+      color: #ff5b69;
+    }
+
+    .l-nav-dot {
+      width: 10px;
+      height: 10px;
+      border: 1.5px solid currentColor;
+      background: transparent;
+    }
+
+    .l-nav-item.active .l-nav-dot {
+      background: var(--lumen-red);
+      border-color: #ff8a94;
+    }
+
+    .l-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .l-tile {
+      padding: 8px 4px;
+      background: #1a1a1a;
+      border: 1.5px solid #3d3d3d;
+      color: #f2f2f2;
+      font-family: 'Silkscreen', monospace;
+      font-size: 8.5px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .l-tile.unlocked {
+      border-color: #d92b3a;
+    }
+
+    .l-tile.selected {
+      background: #361519;
+    }
+
+    .l-pixel-sprite {
+      width: 24px;
+      height: 24px;
+      background: #2b2b2b;
+      border: 1px solid #555;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+
+    .l-toggle {
+      width: 34px;
+      height: 18px;
+      background: #2a2a2a;
+      border: 1.5px solid #555;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .l-toggle.on {
+      background: var(--lumen-red-hdr);
+      border-color: var(--lumen-red);
+    }
+
+    .l-toggle::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 10px;
+      height: 10px;
+      background: #ccc;
+      transition: transform 0.15s;
+    }
+
+    .l-toggle.on::after {
+      transform: translateX(16px);
+      background: #fff;
+    }
+
+    .l-terminal-hint {
+      padding: 6px 8px;
+      background: #111;
+      border: 1px dashed #444;
+      font-size: 9.5px;
+      color: #ccc;
+      display: flex;
+      gap: 6px;
+    }
+
+    /* ==========================================================
+       PROTOTYPE SIMULATOR MODAL (1:1 Interactive Stage)
+       ========================================================== */
+    .proto-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(2, 6, 23, 0.84);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .proto-modal.is-open {
+      display: flex;
+    }
+
+    .proto-stage-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 14px;
+      background: var(--toolbar-bg);
+      border: 1px solid var(--toolbar-border);
+      border-radius: 999px;
+      font-size: 12px;
+    }
+
+    .proto-device {
+      width: 360px;
+      border-radius: 24px;
+      border: 6px solid #1e293b;
+      background: #0b0b0b;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+
+    .proto-device .phone-screen {
+      min-height: 580px;
+    }
+  </style>
+</head>
+<body class="motion-live">
+
+  <!-- TOP-LEFT ARCHIFY HEADER & LEGEND -->
+  <header class="archify-header-card">
+    <div class="archify-header-top">
+      <span class="archify-badge">ARCHIFY × LUMEN</span>
+      <h1 class="archify-title">Lumen PWA — Mockups Interactivos</h1>
+    </div>
+    <p class="archify-subtitle">
+      Mapa interactivo de las 15 vistas de <strong>Lumen-Web</strong>. Arrastra el lienzo, haz zoom, interactúa dentro de cada pantalla o abre el <strong>Simulador 1:1</strong>.
+    </p>
+    <div class="archify-legend">
+      <span class="legend-item" data-focus-group="auth"><span class="legend-dot" style="background: var(--security-stroke)"></span>Auth &amp; Splash</span>
+      <span class="legend-item" data-focus-group="core"><span class="legend-dot" style="background: var(--frontend-stroke)"></span>Core Nav (5)</span>
+      <span class="legend-item" data-focus-group="campaign"><span class="legend-dot" style="background: var(--backend-stroke)"></span>Campaña</span>
+      <span class="legend-item" data-focus-group="system"><span class="legend-dot" style="background: var(--database-stroke)"></span>Sistema</span>
+    </div>
+  </header>
+
+  <!-- TOP-RIGHT ARCHIFY FLOATING TOOLBAR -->
+  <div class="toolbar" role="toolbar" aria-label="Controles de Archify">
+    <div class="toolbar-group">
+      <button id="btn-outline" type="button" class="is-active" title="Mostrar/ocultar índice">
+        <span>Índice</span>
+      </button>
+      <button id="btn-theme" type="button" title="Cambiar tema (T)">
+        <span id="theme-label">Oscuro</span>
+        <span class="kbd-hint">T</span>
+      </button>
+      <div class="preset-wrap">
+        <button id="btn-preset" type="button" title="Estilo visual (S)">
+          <span id="preset-label">Classic</span>
+          <span class="kbd-hint">S</span>
+        </button>
+        <div class="preset-menu" id="preset-menu">
+          <button class="preset-option" data-preset="classic" type="button">
+            <div><strong>Classic</strong><small>Slate técnico estándar</small></div>
+          </button>
+          <button class="preset-option" data-preset="signal-flow" type="button">
+            <div><strong>Signal Flow</strong><small>Contraste cian / esmeralda</small></div>
+          </button>
+          <button class="preset-option" data-preset="blueprint" type="button">
+            <div><strong>Blueprint</strong><small>Plano azul de ingeniería</small></div>
+          </button>
+          <button class="preset-option" data-preset="editorial" type="button">
+            <div><strong>Editorial</strong><small>Tinta cálida oscura</small></div>
+          </button>
+        </div>
+      </div>
+      <button id="btn-motion" type="button" class="is-active" title="Animar flujos de navegación">
+        <span>Flujo vivo</span>
+      </button>
+      <div class="toolbar-sep"></div>
+      <button id="btn-fit" type="button" title="Ajustar todo al lienzo (F)">
+        <span>Ajustar</span>
+        <span class="kbd-hint">F</span>
+      </button>
+      <button id="btn-proto" type="button" style="background: rgba(217,43,58,0.18); border-color: #d92b3a; color: #fda4af;" title="Abrir simulador interactivo 1:1 (P)">
+        <span>▶ Simulador</span>
+        <span class="kbd-hint">P</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- LEFT NODE OUTLINE -->
+  <nav class="node-outline" id="node-outline" aria-label="Pantallas de la PWA">
+    <div class="outline-head">
+      <span>Pantallas (15)</span>
+      <span id="outline-count">15/15</span>
+    </div>
+    <div class="outline-search">
+      <input id="outline-filter" type="text" placeholder="Filtrar pantalla..." />
+    </div>
+    <div class="outline-list" id="outline-list"></div>
+  </nav>
+
+  <!-- RIGHT INSPECTOR DRAWER -->
+  <aside class="inspector" id="inspector" aria-label="Inspector de pantalla">
+    <div class="inspector-head">
+      <h3 id="insp-title">Pantalla</h3>
+      <button class="inspector-close" id="insp-close" type="button">✕</button>
+    </div>
+    <div class="inspector-body" id="insp-body"></div>
+  </aside>
+
+  <!-- BOTTOM ZOOM PILL -->
+  <div class="zoom-pill">
+    <button id="zoom-out" type="button">−</button>
+    <span id="zoom-readout">75%</span>
+    <button id="zoom-in" type="button">+</button>
+    <button id="zoom-reset" type="button">100%</button>
+  </div>
+
+  <!-- INTERACTIVE CANVAS -->
+  <main id="viewport">
+    <div id="world">
+      <!-- Archify Group Boundaries -->
+      <div class="arch-boundary arch-boundary--auth" style="left: 60px; top: 60px; width: 1090px; height: 980px;">
+        <span class="arch-boundary__label">01 // Acceso y Autenticación (Auth Flow)</span>
+      </div>
+      <div class="arch-boundary arch-boundary--core" style="left: 1210px; top: 60px; width: 1450px; height: 1510px;">
+        <span class="arch-boundary__label">02 // Núcleo PWA &amp; BottomNav (5 Módulos)</span>
+      </div>
+      <div class="arch-boundary arch-boundary--campaign" style="left: 2720px; top: 60px; width: 730px; height: 1000px;">
+        <span class="arch-boundary__label">03 // Campaña y Logros</span>
+      </div>
+      <div class="arch-boundary arch-boundary--system" style="left: 1210px; top: 1620px; width: 1450px; height: 550px;">
+        <span class="arch-boundary__label">04 // Perfil, Ajustes y Créditos</span>
+      </div>
+
+      <!-- SVG CONNECTIONS LAYER -->
+      <svg id="flow-svg" viewBox="0 0 4400 2600"></svg>
+
+      <!-- MOCKUP NODES WILL BE INJECTED HERE -->
+      <div id="nodes-layer"></div>
+    </div>
+  </main>
+
+  <!-- 1:1 PROTOTYPE SIMULATOR MODAL -->
+  <div class="proto-modal" id="proto-modal">
+    <div class="proto-stage-bar">
+      <strong style="font-family: 'JetBrains Mono', monospace; color: #fb7185;">LUMEN PWA // SIMULADOR 1:1</strong>
+      <span id="proto-screen-name" style="color: var(--text-muted); font-family: 'JetBrains Mono', monospace;">HomePage</span>
+      <button id="proto-close" type="button" style="background: rgba(148,163,184,0.16); border: 1px solid var(--toolbar-border); color: var(--text); padding: 4px 10px; border-radius: 999px; cursor: pointer;">Cerrar (Esc)</button>
+    </div>
+    <div class="proto-device" id="proto-device"></div>
+  </div>
+
+  <script>
+    // ==========================================================
+    // LUMEN PWA SCREEN REGISTRY (Derived from Lumen-Web/src/)
+    // ==========================================================
+    const SCREENS = [
+      {
+        id: 'splash',
+        title: 'SplashPage',
+        group: 'auth',
+        route: 'showSplash = true',
+        file: 'src/pages/SplashPage.jsx',
+        api: ['SPLASH_CONFIG'],
+        x: 100, y: 120,
+        desc: 'Pantalla inicial de arranque con secuencia de carga de la terminal LUMEN v0.1.0.',
+        linksTo: ['login']
+      },
+      {
+        id: 'login',
+        title: 'LoginPage',
+        group: 'auth',
+        route: 'authView = "login"',
+        file: 'src/pages/LoginPage.jsx',
+        api: ['loginUsuario()'],
+        x: 450, y: 120,
+        desc: 'Acceso con correo/contraseña u OAuth. Redirige al Home al autenticar unidad M-4.',
+        linksTo: ['home', 'register', 'recovery']
+      },
+      {
+        id: 'register',
+        title: 'RegisterPage',
+        group: 'auth',
+        route: 'authView = "register"',
+        file: 'src/pages/RegisterPage.jsx',
+        api: ['registrarUsuario()'],
+        x: 800, y: 120,
+        desc: 'Registro de nuevo operador en la red de Lumen.',
+        linksTo: ['login', 'home']
+      },
+      {
+        id: 'recovery',
+        title: 'RecoveryPage',
+        group: 'auth',
+        route: 'authView = "recovery"',
+        file: 'src/pages/RecoveryPage.jsx',
+        api: ['recuperarContrasena()'],
+        x: 450, y: 580,
+        desc: 'Solicitud de código de recuperación de credenciales.',
+        linksTo: ['login']
+      },
+      {
+        id: 'home',
+        title: 'HomePage',
+        group: 'core',
+        route: 'activeHomeView = "home"',
+        file: 'src/pages/HomePage.jsx',
+        api: ['getResumenHome()'],
+        x: 1260, y: 120,
+        desc: 'Dashboard principal de la unidad M-4: Acto II (38%), accesos rápidos y barra inferior.',
+        linksTo: ['progreso', 'codex', 'logros', 'ajustes', 'perfil', 'misiones', 'inventario', 'ranking']
+      },
+      {
+        id: 'misiones',
+        title: 'MissionsPage',
+        group: 'core',
+        route: 'activeHomeView = "misiones"',
+        file: 'src/pages/MissionsPage.jsx',
+        api: ['getMisiones()', 'reclamarRecompensaMision()'],
+        x: 1640, y: 120,
+        desc: 'Bitácora de directivas con pestañas ACTIVAS / COMPLETADAS y recompensas reclamables.',
+        linksTo: ['home', 'progreso']
+      },
+      {
+        id: 'inventario',
+        title: 'InventoryPage',
+        group: 'core',
+        route: 'activeHomeView = "inventario"',
+        file: 'src/pages/InventoryPage.jsx',
+        api: ['getInventario()'],
+        x: 2020, y: 120,
+        desc: 'Inventario de objetos de M-4 y subvista interactiva de árbol de Habilidades (6 pts).',
+        linksTo: ['home']
+      },
+      {
+        id: 'codex',
+        title: 'CodexPage',
+        group: 'core',
+        route: 'activeHomeView = "codex"',
+        file: 'src/pages/CodexPage.jsx',
+        api: ['getCodexCompleto()'],
+        x: 1640, y: 660,
+        desc: 'Enciclopedia del mundo: Personajes (8/12), Amenazas (Enemigos/Jefes) y Fragmentos.',
+        linksTo: ['home', 'logros']
+      },
+      {
+        id: 'ranking',
+        title: 'RankingPage',
+        group: 'core',
+        route: 'activeHomeView = "ranking"',
+        file: 'src/pages/RankingPage.jsx',
+        api: ['getRanking()'],
+        x: 2020, y: 660,
+        desc: 'Clasificación de operadores con pestañas GLOBAL, AMIGOS y SEMANAL.',
+        linksTo: ['home']
+      },
+      {
+        id: 'progreso',
+        title: 'ProgressPage',
+        group: 'campaign',
+        route: 'activeHomeView = "progreso"',
+        file: 'src/pages/ProgressPage.jsx',
+        api: ['getProgresoCampana()'],
+        x: 2760, y: 120,
+        desc: 'Resumen de campaña y Mapa de Zonas interactivo con nodos desbloqueados/bloqueados.',
+        linksTo: ['home', 'logros', 'misiones', 'ranking']
+      },
+      {
+        id: 'logros',
+        title: 'AchievementsPage',
+        group: 'campaign',
+        route: 'activeHomeView = "logros"',
+        file: 'src/pages/AchievementsPage.jsx',
+        api: ['getLogros()', 'reclamarRecompensaLogro()'],
+        x: 2760, y: 600,
+        desc: 'Registro de logros (7/24), barras segmentadas y reclamo de recompensas XP.',
+        linksTo: ['home', 'progreso']
+      },
+      {
+        id: 'ajustes',
+        title: 'SettingsPage',
+        group: 'system',
+        route: 'activeHomeView = "ajustes"',
+        file: 'src/pages/SettingsPage.jsx',
+        api: ['getAjustes()', 'actualizarAjustes()'],
+        x: 1260, y: 1660,
+        desc: 'Configuración: Notificaciones, Efecto CRT, Volumen, Idioma y enlaces a Acerca de.',
+        linksTo: ['home', 'perfil', 'acerca-software', 'acerca-equipo', 'login']
+      },
+      {
+        id: 'perfil',
+        title: 'ProfilePage',
+        group: 'system',
+        route: 'activeHomeView = "perfil"',
+        file: 'src/pages/ProfilePage.jsx',
+        api: ['getPerfil()', 'actualizarAvatar()'],
+        x: 1640, y: 1660,
+        desc: 'Expediente del operador M-4 con selector de avatar y cierre de sesión.',
+        linksTo: ['home', 'ajustes']
+      },
+      {
+        id: 'acerca-software',
+        title: 'AboutSoftwarePage',
+        group: 'system',
+        route: 'activeHomeView = "acerca-software"',
+        file: 'src/pages/AboutSoftwarePage.jsx',
+        api: ['Static metadata'],
+        x: 2020, y: 1660,
+        desc: 'Información técnica de Lumen PWA, arquitectura React + Vite y versión.',
+        linksTo: ['ajustes', 'acerca-equipo']
+      },
+      {
+        id: 'acerca-equipo',
+        title: 'AboutTeamPage',
+        group: 'system',
+        route: 'activeHomeView = "acerca-equipo"',
+        file: 'src/pages/AboutTeamPage.jsx',
+        api: ['Static metadata'],
+        x: 2370, y: 1660,
+        desc: 'Créditos del equipo de desarrollo y diseño detrás de Lumen.',
+        linksTo: ['ajustes', 'acerca-software']
+      }
+    ];
+
+    const EDGES = [
+      { from: 'splash', to: 'login', label: '2.2s auto', type: 'solid' },
+      { from: 'login', to: 'home', label: 'onLoginSuccess', type: 'emphasis' },
+      { from: 'login', to: 'register', label: 'Crear cuenta', type: 'dashed' },
+      { from: 'login', to: 'recovery', label: '¿Olvidaste?', type: 'dashed' },
+      { from: 'home', to: 'misiones', label: 'BottomNav', type: 'solid' },
+      { from: 'home', to: 'inventario', label: 'BottomNav', type: 'solid' },
+      { from: 'home', to: 'codex', label: 'BottomNav / Card', type: 'solid' },
+      { from: 'home', to: 'ranking', label: 'BottomNav', type: 'solid' },
+      { from: 'home', to: 'progreso', label: 'Resumen progreso', type: 'emphasis' },
+      { from: 'home', to: 'logros', label: 'Registro logros', type: 'solid' },
+      { from: 'progreso', to: 'logros', label: 'Ver logros', type: 'dashed' },
+      { from: 'home', to: 'ajustes', label: '⚙ Ajustes', type: 'solid' },
+      { from: 'home', to: 'perfil', label: 'Avatar M-4', type: 'dashed' },
+      { from: 'ajustes', to: 'perfil', label: 'Cuentas', type: 'solid' },
+      { from: 'ajustes', to: 'acerca-software', label: 'Software', type: 'dashed' },
+      { from: 'acerca-software', to: 'acerca-equipo', label: 'Equipo', type: 'dashed' }
+    ];
+
+    // Interactive internal state for mockups
+    const MOCK_STATE = {
+      missionsTab: 'activas',
+      claimedMissions: {},
+      invMode: 'inventario',
+      skillPts: 6,
+      skillLevels: { pulso: 1, escudo: 0, radar: 1 },
+      codexSub: 'personajes',
+      codexSelected: 'M-4',
+      rankTab: 'global',
+      progMode: 'resumen',
+      selectedZone: 'Fábrica hundida',
+      notifOn: true,
+      crtOn: true,
+      volume: 75,
+      protoScreen: 'home'
+    };
+
+    // ==========================================================
+    // RENDER EACH LUMEN PWA MOCKUP SCREEN
+    // ==========================================================
+    function renderBottomNav(activeId, isProto = false) {
+      const items = [
+        { id: 'home', label: 'Inicio' },
+        { id: 'misiones', label: 'Misiones' },
+        { id: 'inventario', label: 'Invent.' },
+        { id: 'codex', label: 'Códex' },
+        { id: 'ranking', label: 'Ránking' }
+      ];
+      return `
+        <div class="l-bottom-nav">
+          ${items.map(it => `
+            <button type="button" class="l-nav-item ${activeId === it.id ? 'active' : ''}" data-nav="${it.id}" data-proto="${isProto}">
+              <span class="l-nav-dot"></span>
+              <span>${it.label}</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function segBar(filled, total = 12) {
+      return `<div class="l-segmented" style="grid-template-columns: repeat(${total}, 1fr)">
+        ${Array.from({ length: total }).map((_, i) => `<span class="l-seg-cell ${i < filled ? 'filled' : ''}"></span>`).join('')}
+      </div>`;
+    }
+
+    function renderScreenHTML(id, isProto = false) {
+      const crtClass = MOCK_STATE.crtOn ? 'crt-on' : '';
+      const statusBar = `<div class="phone-statusbar"><span>LUMEN // M-4</span><span>PWA 100%</span></div>`;
+
+      switch (id) {
+        case 'splash':
+          return `<div class="phone-screen ${crtClass}">${statusBar}
+            <div class="phone-body" style="justify-content:center; align-items:center; text-align:center; gap:14px;">
+              <div style="padding:6px 10px; border:1px solid #d92b3a; background:#6e1c24; font-size:9px;">TERMINAL CODEX</div>
+              <div style="font-family:'Press Start 2P', monospace; font-size:24px; letter-spacing:3px; color:#fff; text-shadow:0 0 12px rgba(217,43,58,0.6);">LUMEN</div>
+              <div style="font-size:10px; color:#d92b3a;">Crónicas de una ciudad olvidada</div>
+              <div style="width:80%;">${segBar(9, 12)}</div>
+              <div class="l-terminal-hint" style="width:90%;"><span>&gt;</span><span>Sincronizando registros...</span></div>
+              <button class="l-btn" data-nav="login" data-proto="${isProto}" style="width:70%;">ENTRAR A TERMINAL →</button>
+            </div>
+          </div>`;
+
+        case 'login':
+          return `<div class="phone-screen ${crtClass}">${statusBar}
+            <div class="phone-body">
+              <div style="text-align:center; padding:4px 0;">
+                <div style="font-family:'Press Start 2P', monospace; font-size:18px; letter-spacing:2px;">LUMEN</div>
+                <div style="font-size:9px; color:var(--lumen-muted);">Acceso a tu cuenta</div>
+              </div>
+              <div class="l-panel">
+                <div class="l-panel__hdr">INICIAR SESIÓN</div>
+                <div class="l-panel__body" style="display:flex; flex-direction:column; gap:8px;">
+                  <div><div style="font-size:9px; color:#9e9e9e; margin-bottom:3px;">CORREO ELECTRÓNICO</div><input class="l-input" value="unidad.m4@lumen.city" readonly /></div>
+                  <div><div style="font-size:9px; color:#9e9e9e; margin-bottom:3px;">CONTRASEÑA</div><input class="l-input" type="password" value="••••••••" readonly /></div>
+                  <button class="l-btn" data-nav="home" data-proto="${isProto}">CONECTAR UNIDAD →</button>
+                  <div style="display:flex; justify-content:space-between; font-size:9px; padding-top:4px;">
+                    <button type="button" data-nav="register" data-proto="${isProto}" style="background:none;border:none;color:#22d3ee;cursor:pointer;font-family:inherit;font-size:9px;">Crear cuenta</button>
+                    <button type="button" data-nav="recovery" data-proto="${isProto}" style="background:none;border:none;color:#9e9e9e;cursor:pointer;font-family:inherit;font-size:9px;">¿Olvidaste?</button>
+                  </div>
+                </div>
+              </div>
+              <div class="l-terminal-hint"><span>&gt;</span><span>RED: EN LÍNEA // PWA</span></div>
+            </div>
+          </div>`;
+
+        case 'register':
+          return `<div class="phone-screen ${crtClass}">${statusBar}
+            <div class="phone-body">
+              <div class="l-header-row">
+                <button class="l-back-btn" data-nav="login" data-proto="${isProto}">←</button>
+                <span style="font-size:12px; font-weight:700;">Registro</span>
+                <span style="width:26px"></span>
+              </div>
+              <div class="l-panel">
+                <div class="l-panel__hdr">NUEVO OPERADOR</div>
+                <div class="l-panel__body" style="display:flex; flex-direction:column; gap:8px;">
+                  <input class="l-input" placeholder="Nombre de unidad (ej. M-7)" />
+                  <input class="l-input" placeholder="correo@lumen.city" />
+                  <input class="l-input" type="password" placeholder="Contraseña (8+)" />
+                  <button class="l-btn" data-nav="home" data-proto="${isProto}">CREAR CUENTA</button>
+                </div>
+              </div>
+            </div>
+          </div>`;
+
+        case 'recovery':
+          return `<div class="phone-screen ${crtClass}">${statusBar}
+            <div class="phone-body">
+              <div class="l-header-row">
+                <button class="l-back-btn" data-nav="login" data-proto="${isProto}">←</button>
+                <span style="font-size:12px; font-weight:700;">Recuperar</span>
+                <span style="width:26px"></span>
+              </div>
+              <div class="l-panel l-panel--accent">
+                <div class="l-panel__hdr">RESTABLECER ACCESO</div>
+                <div class="l-panel__body" style="display:flex; flex-direction:column; gap:8px;">
+                  <p style="font-size:9.5px; color:#bbb;">Ingresa tu correo para recibir el código de enlace.</p>
+                  <input class="l-input" value="unidad.m4@lumen.city" />
+                  <button class="l-btn" data-nav="login" data-proto="${isProto}">ENVIAR CÓDIGO</button>
+                </div>
+              </div>
+            </div>
+          </div>`;
+
+        case 'home':
+          return `<div class="phone-screen ${crtClass}">${statusBar}
+            <div class="phone-body">
+              <div class="l-header-row">
+                <button type="button" data-nav="perfil" data-proto="${isProto}" style="display:flex;align-items:center;gap:8px;background:none;border:none;color:#fff;cursor:pointer;font-family:inherit;text-align:left;">
+                  <div style="width:38px;height:38px;border:2px solid #d92b3a;background:#261416;display:flex;align-items:center;justify-content:center;font-weight:700;">M4</div>
+                  <div>
+                    <div style="font-size:13px;font-weight:700;">M-4</div>
+                    <div style="font-size:9px;color:#34d399;">● EN LÍNEA</div>
+                  </div>
+                </button>
+                <button class="l-back-btn" data-nav="ajustes" data-proto="${isProto}" title="Ajustes">⚙</button>
+              </div>
+              <div class="l-panel l-panel--accent">
+                <div class="l-panel__hdr">RESUMEN DEL ACTO</div>
+                <div class="l-panel__body">
+                  <div style="font-size:9px;color:#9e9e9e;">Acto actual</div>
+                  <div style="font-size:11px;font-weight:700;margin:2px 0;">Acto II: Fábrica hundida</div>
+                  ${segBar(6, 16)}
+                  <div style="font-size:9.5px;">Avance total: 38%</div>
+                </div>
+              </div>
+              <button class="l-shortcut" data-nav="progreso" data-proto="${isProto}">
+                <div><div class="l-shortcut__title">Resumen de progreso</div><div class="l-shortcut__sub">2 de 8 zonas desbloqueadas</div></div>
+                <span>&gt;</span>
+              </button>
+              <button class="l-shortcut" data-nav="codex" data-proto="${isProto}">
+                <div><div class="l-shortcut__title">Índice del códex</div><div class="l-shortcut__sub">8 de 12 fichas desbloqueadas</div></div>
+                <span>&gt;</span>
+              </button>
+              <button class="l-shortcut" data-nav="logros" data-proto="${isProto}">
+                <div><div class="l-shortcut__title">Registro de logros</div><div class="l-shortcut__sub">7 de 24 logros obtenidos</div></div>
+                <span>&gt;</span>
+              </button>
+            </div>
+            ${renderBottomNav('home', isProto)}
+          </div>`;
+
+        case 'misiones': {
+          const isAct = MOCK_STATE.missionsTab === 'activas';
+          const list = isAct
+            ? [
+                { id: 'm1', title: 'Sellar válvula sector B', cur: 2, max: 3, rew: '300 XP' },
+                { id: 'm2', title: 'Recuperar núcleo térmico', cur: 1, max: 1, rew: '250 Cr' }
+              ]
+            : [{ id: 'm3', title: 'Enlace con Terminal 01', cur: 1, max: 1, rew: '150 XP' }];
+          return `<div class="phone-screen ${crtClass}">${statusBar}
+            <div class="phone-body">
+              <div class="l-header-row">
+                <button class="l-back-btn" data-nav="home" data-proto="${isProto}">←</button>
+                <span style="font-size:12px;font-weight:700;">Misiones</span>
+                <span style="width:26px"></span>
+              </div>
+              <div class="l-panel l-panel--accent">
+                <div class="l-panel__hdr">BITÁCORA DE DIRECTIVAS</div>
+                <div class="l-panel__body" style="display:flex;justify-content:space-between;font-size:9.5px;">
+                  <span>2 activas</span><span style="color:#fbbf24;">1 por reclamar</span>
+                </div>
+              </div>
+              <div class="l-tabs">
+                <button class="l-tab ${isAct ? 'active' : ''}" data-action="m-tab" data-val="activas">ACTIVAS (2)</button>
+                <button class="l-tab ${!isAct ? 'active' : ''}" data-action="m-tab" data-val="completadas">COMPLETADAS (1)</button>
+              </div>
+              ${list.map(m => {
+                const claimed = MOCK_STATE.claimedMissions[m.id] || !isAct;
+                const ready = m.cur >= m.max && !claimed;
+                return `<div class="l-panel">
+                  <div class="l-panel__body">
+                    <div style="font-size:10px;font-weight:700;">&gt; ${m.title}</div>
+                    ${segBar(Math.round((m.cur / m.max) * 8), 8)}
+                    <div style="display:flex;justify-content:space-between;align-items:center;font-size:9px;margin-top:4px;">
+                      <span style="color:#9e9e9e;">${m.cur}/${m.max} • ${m.rew}</span>
+                      ${ready ? `<button class="l-btn" style="width:auto;padding:3px 8px;font-size:8.5px;" data-action="claim-m" data-val="${m.id}">RECLAMAR</button>` : claimed ? `<span style="color:#34d399;">✓ RECLAMADA</span>` : `<span style="color:#9e9e9e;">EN CURSO</span>`}
+                    </div>
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>
+            ${renderBottomNav('misiones', isProto)}
+          </div>`;
+        }
+
+        case 'inventario': {
+          const isSkills = MOCK_STATE.invMode === 'habilidades';
+          return `<div class="phone-screen ${crtClass}">${statusBar}
+            <div class="phone-body">
+              <div class="l-header-row">
+                <button class="l-back-btn" data-nav="home" data-proto="${isProto}">←</button>
+                <span style="font-size:12px;font-weight:700;">${isSkills ? 'Habilidades' : 'Inventario'}</span>
+                <button class="l-tab active" style="padding:4px 6px;" data-action="inv-mode" data-val="${isSkills ? 'inventario' : 'habilidades'}">${isSkills ? 'OBJETOS' : 'SKILLS'}</button>
+              </div>
+              ${!isSkills ? `
+                <div class="l-grid-3">
+                  <div class="l-tile unlocked"><div class="l-pixel-sprite">🔋</div><span>Célula x3</span></div>
+                  <div class="l-tile unlocked"><div class="l-pixel-sprite">🗝️</div><span>Llave B2</span></div>
+                  <div class="l-tile unlocked"><div class="l-pixel-sprite">📡</div><span>Baliza</span></div>
+                  <div class="l-tile"><div class="l-pixel-sprite">?</div><span>Bloqueado</span></div>
+                  <div class="l-tile"><div class="l-pixel-sprite">?</div><span>Bloqueado</span></div>
+                  <div class="l-tile"><div class="l-pixel-sprite">?</div><span>Bloqueado</span></div>
+                </div>
+                <div class="l-terminal-hint"><span>&gt;</span><span>Toca SKILLS arriba para abrir el árbol de mejoras.</span></div>
+              ` : `
+                <div class="l-panel l-panel--accent">
+                  <div class="l-panel__hdr">PUNTOS DISPONIBLES</div>
+                  <div class="l-panel__body" style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-size:18px;font-weight:700;">${MOCK_STATE.skillPts}</span>
+                    <span style="font-size:9px;color:#9e9e9e;">Combate &amp; Sigilo</span>
+                  </div>
+                </div>
+                ${['pulso', 'escudo', 'radar'].map(k => `
+                  <div class="l-panel">
+                    <div class="l-panel__body" style="display:flex;justify-content:space-between;align-items:center;">
+                      <div><div style="font-size:10px;font-weight:700;">${k.toUpperCase()}</div><div style="font-size:9px;color:#9e9e9e;">Nivel ${MOCK_STATE.skillLevels[k]}/3</div></div>
+                      <button class="l-btn" style="width:auto;padding:4px 8px;" data-action="up-skill" data-val="${k}">+ MEJORAR</button>
+                    </div>
+                  </div>
+                `).join('')}
+              `}
+            </div>
+            ${renderBottomNav('inventario', isProto)}
+          </div>`;
+        }
+
+        case 'codex':
+          return `<div class="phone-screen ${crtClass}">${statusBar}
+            <div class="phone-body">
+              <div class="l-header-row">
+                <button class="l-back-btn" data-nav="home" data-proto="${isProto}">←</button>
+                <span style="font-size:12px;font-weight:700;">Códex</span>
+                <span style="width:26px"></span>
+              </div>
+              <div class="l-tabs l-tabs--3">
+                <button class="l-tab ${MOCK_STATE.codexSub === 'personajes' ? 'active' : ''}" data-action="codex-sub" data-val="personajes">PERSONAJES</button>
+                <button class="l-tab ${MOCK_STATE.codexSub === 'amenazas' ? 'active' : ''}" data-action="codex-sub" data-val="amenazas">AMENAZAS</button>
+                <button class="l-tab ${MOCK_STATE.codexSub === 'fragmentos' ? 'active' : ''}" data-action="codex-sub" data-val="fragmentos">MEMORIA</button>
+              </div>
+              <div class="l-grid-3">
+                ${['M-4', 'Vega', 'Kael', 'Centinela', 'Dron', '???'].map((name, idx) => `
+                  <button type="button" class="l-tile ${idx < 5 ? 'unlocked' : ''} ${MOCK_STATE.codexSelected === name ? 'selected' : ''}" data-action="codex-pick" data-val="${name}">
+                    <div class="l-pixel-sprite">${idx < 5 ? '◆' : '?'}</div>
+                    <span>${name}</span>
+                  </button>
+                `).join('')}
+              </div>
+              <div class="l-terminal-hint"><span>&gt;</span><span>Ficha: <strong>${MOCK_STATE.codexSelected}</strong> — Registro recuperado.</span></div>
+            </div>
+            ${renderBottomNav('codex', isProto)}
+          </div>`;
+
+        case 'ranking':
+          return `<div class="phone-screen ${crtClass}">${statusBar}
+            <div class="phone-body">
+              <div class="l-header-row">
+                <button class="l-back-btn" data-nav="home" data-proto="${isProto}">←</button>
+                <span style="font-size:12px;font-weight:700;">Ránking</span>
+                <span style="width:26px"></span>
+              </div>
+              <div class="l-tabs l-tabs--3">
+                <button class="l-tab ${MOCK_STATE.rankTab === 'global' ? 'active' : ''}" data-action="rank-tab" data-val="global">GLOBAL</button>
+                <button class="l-tab ${MOCK_STATE.rankTab === 'amigos' ? 'active' : ''}" data-action="rank-tab" data-val="amigos">AMIGOS</button>
+                <button class="l-tab ${MOCK_STATE.rankTab === 'semanal' ? 'active' : ''}" data-action="rank-tab" data-val="semanal">SEMANAL</button>
+              </div>
+              <div class="l-panel l-panel--accent">
+                <div class="l-panel__hdr">TU POSICIÓN (${MOCK_STATE.rankTab.toUpperCase()})</div>
+                <div class="l-panel__body" style="display:flex;justify-content:space-between;font-weight:700;">
+                  <span>#14 • M-4</span><span style="color:#fbbf24;">12,480</span>
+                </div>
+              </div>
+              ${[
+                { p: 1, n: 'Aegis-09', s: '28,940' },
+                { p: 2, n: 'Nyx-77', s: '24,110' },
+                { p: 3, n: 'Kestrel', s: '19,800' }
+              ].map(r => `
+                <div class="l-panel"><div class="l-panel__body" style="display:flex;justify-content:space-between;"><span>#${r.p} ${r.n}</span><span style="color:#9e9e9e;">${r.s}</span></div></div>
+              `).join('')}
+            </div>
+            ${renderBottomNav('ranking', isProto)}
+          </div>`;
+
+        case 'progreso': {
+          const isMap = MOCK_STATE.progMode === 'mapa';
+          return `<div class="phone-screen ${crtClass}">${statusBar}
+            <div class="phone-body">
+              <div class="l-header-row">
+                <button class="l-back-btn" data-nav="home" data-proto="${isProto}">←</button>
+                <span style="font-size:12px;font-weight:700;">${isMap ? 'Mapa de zonas' : 'Progreso'}</span>
+                <button class="l-tab active" style="padding:4px 6px;" data-action="prog-mode" data-val="${isMap ? 'resumen' : 'mapa'}">${isMap ? 'RESUMEN' : 'MAPA'}</button>
+              </div>
+              ${!isMap ? `
+                <div class="l-panel l-panel--accent">
+                  <div class="l-panel__hdr">FINALIZACIÓN GLOBAL</div>
+                  <div class="l-panel__body">${segBar(6, 16)}<div style="font-size:10px;">38% completado</div></div>
+                </div>
+                <button class="l-shortcut" data-nav="logros" data-proto="${isProto}"><div><div class="l-shortcut__title">Ver Logros</div><div class="l-shortcut__sub">7 / 24 completados</div></div><span>&gt;</span></button>
+                <button class="l-shortcut" data-nav="misiones" data-proto="${isProto}"><div><div class="l-shortcut__title">Misiones activas</div><div class="l-shortcut__sub">Ir a bitácora</div></div><span>&gt;</span></button>
+              ` : `
+                <div class="l-grid-3">
+                  ${['Sector 01', 'Fábrica hundida', 'Núcleo', 'Puerta Norte', 'Subnivel'].map((z, i) => `
+                    <button type="button" class="l-tile ${i < 2 ? 'unlocked' : ''}" data-action="pick-zone" data-val="${z}">
+                      <span>${i < 2 ? '📍' : '🔒'}</span><span>${z}</span>
+                    </button>
+                  `).join('')}
+                </div>
+                <div class="l-terminal-hint"><span>&gt;</span><span>${MOCK_STATE.selectedZone}: Operativa</span></div>
+              `}
+            </div>
+          </div>`;
+        }
+
+        case 'logros':
+          return `<div class="phone-screen ${crtClass}">${statusBar}
+            <div class="phone-body">
+              <div class="l-header-row">
+                <button class="l-back-btn" data-nav="home" data-proto="${isProto}">←</button>
+                <span style="font-size:12px;font-weight:700;">Logros</span>
+                <span style="width:26px"></span>
+              </div>
+              <div class="l-panel l-panel--accent">
+                <div class="l-panel__hdr">LOGROS DESBLOQUEADOS</div>
+                <div class="l-panel__body">
+                  <div style="font-family:'Press Start 2P',monospace;font-size:14px;margin-bottom:6px;">7 / 24</div>
+                  ${segBar(5, 16)}
+                </div>
+              </div>
+              <div class="l-panel"><div class="l-panel__body"><div style="font-weight:700;">✓ Explorador urbano I</div><div style="font-size:9px;color:#34d399;">250 XP • Completado</div></div></div>
+              <div class="l-panel"><div class="l-panel__body"><div style="font-weight:700;">✓ Terminator de jefes</div><div style="font-size:9px;color:#34d399;">400 XP • Completado</div></div></div>
+              <div class="l-panel"><div class="l-panel__body"><div style="font-weight:700;">◌ Agente secreto (1/10)</div><div style="font-size:9px;color:#9e9e9e;">En progreso</div></div></div>
+            </div>
+          </div>`;
+
+        case 'ajustes':
+          return `<div class="phone-screen ${crtClass}">${statusBar}
+            <div class="phone-body">
+              <div class="l-header-row">
+                <button class="l-back-btn" data-nav="home" data-proto="${isProto}">←</button>
+                <span style="font-size:12px;font-weight:700;">Ajustes</span>
+                <span style="width:26px"></span>
+              </div>
+              <div class="l-panel">
+                <div class="l-panel__hdr">SISTEMA</div>
+                <div class="l-panel__body" style="display:flex;flex-direction:column;gap:9px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span>Notificaciones</span>
+                    <div class="l-toggle ${MOCK_STATE.notifOn ? 'on' : ''}" data-action="toggle-notif"></div>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span>Efecto CRT</span>
+                    <div class="l-toggle ${MOCK_STATE.crtOn ? 'on' : ''}" data-action="toggle-crt"></div>
+                  </div>
+                  <div>
+                    <div style="display:flex;justify-content:space-between;font-size:9px;"><span>Volumen</span><span>${MOCK_STATE.volume}%</span></div>
+                    <input type="range" min="0" max="100" value="${MOCK_STATE.volume}" data-action="vol-range" style="width:100%;accent-color:#d92b3a;" />
+                  </div>
+                </div>
+              </div>
+              <button class="l-shortcut" data-nav="perfil" data-proto="${isProto}"><div><div class="l-shortcut__title">Cuentas vinculadas</div></div><span>&gt;</span></button>
+              <button class="l-shortcut" data-nav="acerca-software" data-proto="${isProto}"><div><div class="l-shortcut__title">Acerca del software</div></div><span>&gt;</span></button>
+              <button class="l-btn l-btn--ghost" data-nav="login" data-proto="${isProto}">CERRAR SESIÓN</button>
+            </div>
+          </div>`;
+
+        case 'perfil':
+          return `<div class="phone-screen ${crtClass}">${statusBar}
+            <div class="phone-body">
+              <div class="l-header-row">
+                <button class="l-back-btn" data-nav="home" data-proto="${isProto}">←</button>
+                <span style="font-size:12px;font-weight:700;">Perfil</span>
+                <button class="l-back-btn" data-nav="ajustes" data-proto="${isProto}">⚙</button>
+              </div>
+              <div class="l-panel l-panel--accent">
+                <div class="l-panel__hdr">AVATAR DE OPERADOR</div>
+                <div class="l-panel__body" style="text-align:center;">
+                  <div style="width:62px;height:62px;margin:0 auto 6px;border:2px solid #d92b3a;background:#261416;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;">M-4</div>
+                  <div style="font-size:9px;color:#9e9e9e;">unidad.m4@lumen.city</div>
+                </div>
+              </div>
+              <div class="l-panel"><div class="l-panel__body"><div style="font-size:9px;color:#9e9e9e;">CUENTA CREADA</div><div>12/09/2024</div></div></div>
+            </div>
+          </div>`;
+
+        case 'acerca-software':
+          return `<div class="phone-screen ${crtClass}">${statusBar}
+            <div class="phone-body">
+              <div class="l-header-row">
+                <button class="l-back-btn" data-nav="ajustes" data-proto="${isProto}">←</button>
+                <span style="font-size:12px;font-weight:700;">Software</span>
+                <span style="width:26px"></span>
+              </div>
+              <div class="l-panel l-panel--accent">
+                <div class="l-panel__hdr">LUMEN PWA v0.1.0</div>
+                <div class="l-panel__body" style="font-size:10px;line-height:1.5;">React 19 + Vite 8 + vite-plugin-pwa. Arquitectura modular instalable offline.</div>
+              </div>
+              <button class="l-shortcut" data-nav="acerca-equipo" data-proto="${isProto}"><div><div class="l-shortcut__title">Acerca del equipo</div><div class="l-shortcut__sub">Ver créditos</div></div><span>&gt;</span></button>
+            </div>
+          </div>`;
+
+        case 'acerca-equipo':
+          return `<div class="phone-screen ${crtClass}">${statusBar}
+            <div class="phone-body">
+              <div class="l-header-row">
+                <button class="l-back-btn" data-nav="ajustes" data-proto="${isProto}">←</button>
+                <span style="font-size:12px;font-weight:700;">Equipo</span>
+                <span style="width:26px"></span>
+              </div>
+              <div class="l-panel">
+                <div class="l-panel__hdr">CRÉDITOS LUMEN</div>
+                <div class="l-panel__body" style="font-size:10px;line-height:1.6;">
+                  <div>• Arquitectura &amp; PWA</div>
+                  <div>• Arte Pixel &amp; Narrativa</div>
+                  <div>• Diseño de Terminal HUD</div>
+                </div>
+              </div>
+              <button class="l-shortcut" data-nav="acerca-software" data-proto="${isProto}"><div><div class="l-shortcut__title">Info del software</div></div><span>&gt;</span></button>
+            </div>
+          </div>`;
+      }
+      return '';
+    }
+
+    // ==========================================================
+    // BUILD CANVAS NODES, SVG EDGES & OUTLINE
+    // ==========================================================
+    const nodesLayer = document.getElementById('nodes-layer');
+    const svgLayer = document.getElementById('flow-svg');
+    const outlineList = document.getElementById('outline-list');
+
+    function renderAllNodes() {
+      nodesLayer.innerHTML = '';
+      SCREENS.forEach(s => {
+        const el = document.createElement('section');
+        el.className = `mockup-node mockup-node--${s.group}`;
+        el.id = `node-${s.id}`;
+        el.style.left = `${s.x}px`;
+        el.style.top = `${s.y}px`;
+        el.innerHTML = `
+          <div class="node-arch-bar" data-inspect="${s.id}">
+            <span class="node-arch-bar__title">${s.title}</span>
+            <span class="node-arch-bar__route">${s.id}</span>
+          </div>
+          <div class="node-screen-slot" data-screen-id="${s.id}">
+            ${renderScreenHTML(s.id, false)}
+          </div>
+        `;
+        nodesLayer.appendChild(el);
+      });
+    }
+
+    function refreshScreen(id) {
+      const slot = document.querySelector(`.node-screen-slot[data-screen-id="${id}"]`);
+      if (slot) slot.innerHTML = renderScreenHTML(id, false);
+      if (id === 'ajustes') {
+        document.querySelectorAll('.node-screen-slot').forEach(n => {
+          n.innerHTML = renderScreenHTML(n.dataset.screenId, false);
+        });
+      }
+      if (document.getElementById('proto-modal').classList.contains('is-open')) {
+        document.getElementById('proto-device').innerHTML = renderScreenHTML(MOCK_STATE.protoScreen, true);
+        document.getElementById('proto-screen-name').textContent = MOCK_STATE.protoScreen;
+      }
+    }
+
+    function renderEdges() {
+      const W = 310, H = 450;
+      let defs = `<defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--arrow)" />
+        </marker>
+        <marker id="arrow-emph" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--arrow-emphasis)" />
+        </marker>
+      </defs>`;
+
+      let paths = '';
+      EDGES.forEach((e, idx) => {
+        const a = SCREENS.find(s => s.id === e.from);
+        const b = SCREENS.find(s => s.id === e.to);
+        if (!a || !b) return;
+
+        const ax = a.x + W / 2, ay = a.y + H / 2;
+        const bx = b.x + W / 2, by = b.y + H / 2;
+        const dx = bx - ax, dy = by - ay;
+
+        let x1, y1, x2, y2;
+        if (Math.abs(dx) > Math.abs(dy)) {
+          x1 = dx > 0 ? a.x + W : a.x;
+          y1 = ay;
+          x2 = dx > 0 ? b.x : b.x + W;
+          y2 = by;
+        } else {
+          x1 = ax;
+          y1 = dy > 0 ? a.y + H : a.y;
+          x2 = bx;
+          y2 = dy > 0 ? b.y : b.y + H;
+        }
+
+        const mx = (x1 + x2) / 2;
+        const my = (y1 + y2) / 2;
+        const d = Math.abs(dx) > Math.abs(dy)
+          ? `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`
+          : `M ${x1} ${y1} C ${x1} ${my}, ${x2} ${my}, ${x2} ${y2}`;
+
+        const cls = e.type === 'dashed' ? 'flow-edge flow-edge--dashed' : 'flow-edge';
+        const marker = e.type === 'emphasis' ? 'url(#arrow-emph)' : 'url(#arrow)';
+        const strokeAttr = e.type === 'emphasis' ? 'style="stroke: var(--arrow-emphasis);"' : '';
+
+        paths += `<g class="edge-group" data-from="${e.from}" data-to="${e.to}">
+          <path class="${cls}" d="${d}" marker-end="${marker}" ${strokeAttr} />
+          <path class="flow-trace" d="${d}" />
+          <rect class="edge-label-bg" x="${mx - 44}" y="${my - 10}" width="88" height="18" />
+          <text class="edge-label-pill" x="${mx}" y="${my + 3}" text-anchor="middle">${e.label}</text>
+        </g>`;
+      });
+
+      svgLayer.innerHTML = defs + paths;
+    }
+
+    function renderOutline(filter = '') {
+      const groups = [
+        { key: 'auth', label: '01 // Auth & Splash' },
+        { key: 'core', label: '02 // Core Nav' },
+        { key: 'campaign', label: '03 // Campaña' },
+        { key: 'system', label: '04 // Sistema' }
+      ];
+      outlineList.innerHTML = '';
+      let count = 0;
+      groups.forEach(g => {
+        const items = SCREENS.filter(s => s.group === g.key && s.title.toLowerCase().includes(filter.toLowerCase()));
+        if (!items.length) return;
+        const lbl = document.createElement('div');
+        lbl.className = 'outline-group-label';
+        lbl.textContent = g.label;
+        outlineList.appendChild(lbl);
+        items.forEach(s => {
+          count++;
+          const btn = document.createElement('button');
+          btn.className = 'outline-btn';
+          btn.dataset.screenId = s.id;
+          btn.innerHTML = `<span>${s.title.replace('Page', '')}</span><span class="outline-tag">${s.id}</span>`;
+          btn.addEventListener('click', () => focusScreen(s.id, true));
+          outlineList.appendChild(btn);
+        });
+      });
+      document.getElementById('outline-count').textContent = `${count}/15`;
+    }
+
+    // ==========================================================
+    // PAN, ZOOM & FOCUS NAVIGATION
+    // ==========================================================
+    const viewport = document.getElementById('viewport');
+    const world = document.getElementById('world');
+    let cam = { x: 180, y: 40, scale: 0.62 };
+
+    function applyCam() {
+      world.style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.scale})`;
+      document.getElementById('zoom-readout').textContent = `${Math.round(cam.scale * 100)}%`;
+    }
+
+    function fitAll() {
+      const vw = window.innerWidth - 260;
+      const vh = window.innerHeight - 100;
+      const scale = Math.min(vw / 3500, vh / 2200, 0.85);
+      cam.scale = Math.max(0.28, scale);
+      cam.x = 240;
+      cam.y = 40;
+      applyCam();
+    }
+
+    function focusScreen(id, openInsp = false) {
+      const s = SCREENS.find(x => x.id === id);
+      if (!s) return;
+      const targetScale = Math.max(cam.scale, 0.88);
+      cam.scale = targetScale;
+      cam.x = window.innerWidth / 2 - (s.x + 155) * targetScale;
+      cam.y = window.innerHeight / 2 - (s.y + 225) * targetScale;
+      applyCam();
+
+      document.querySelectorAll('.mockup-node').forEach(n => n.classList.remove('is-selected'));
+      document.getElementById(`node-${id}`)?.classList.add('is-selected');
+
+      document.querySelectorAll('.outline-btn').forEach(b => {
+        b.classList.toggle('is-active', b.dataset.screenId === id);
+      });
+
+      document.querySelectorAll('.edge-group').forEach(eg => {
+        const match = eg.dataset.from === id || eg.dataset.to === id;
+        eg.querySelector('.flow-edge')?.classList.toggle('is-highlighted', match);
+        eg.querySelector('.flow-edge')?.classList.toggle('is-dimmed', !match);
+      });
+
+      if (openInsp) openInspector(s);
+    }
+
+    function openInspector(s) {
+      const insp = document.getElementById('inspector');
+      document.getElementById('insp-title').textContent = s.title;
+      document.getElementById('insp-body').innerHTML = `
+        <div>
+          <div class="insp-section-label">Descripción</div>
+          <p style="line-height:1.5;color:var(--text-muted);">${s.desc}</p>
+        </div>
+        <div>
+          <div class="insp-section-label">Componente React</div>
+          <div class="insp-code">${s.file}</div>
+        </div>
+        <div>
+          <div class="insp-section-label">Estado / Ruta en App.jsx</div>
+          <div class="insp-code">${s.route}</div>
+        </div>
+        <div>
+          <div class="insp-section-label">Servicios API (lumenApi.js)</div>
+          <div class="insp-code">${s.api.join(', ')}</div>
+        </div>
+        <div>
+          <div class="insp-section-label">Navegación saliente (${s.linksTo.length})</div>
+          <div class="insp-link-list">
+            ${s.linksTo.map(tid => `<button class="insp-link-btn" onclick="focusScreen('${tid}', true)"><span>→ ${tid}</span><span>Ir</span></button>`).join('')}
+          </div>
+        </div>
+      `;
+      insp.classList.add('is-open');
+    }
+
+    // Panning
+    let dragging = false, startX = 0, startY = 0;
+    viewport.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.mockup-node')) return;
+      dragging = true;
+      startX = e.clientX - cam.x;
+      startY = e.clientY - cam.y;
+      viewport.classList.add('is-panning');
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!dragging) return;
+      cam.x = e.clientX - startX;
+      cam.y = e.clientY - startY;
+      applyCam();
+    });
+    window.addEventListener('mouseup', () => {
+      dragging = false;
+      viewport.classList.remove('is-panning');
+    });
+
+    // Wheel Zoom
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.09 : 0.91;
+      const nextScale = Math.min(1.8, Math.max(0.25, cam.scale * factor));
+      const rect = viewport.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      cam.x = mx - (mx - cam.x) * (nextScale / cam.scale);
+      cam.y = my - (my - cam.y) * (nextScale / cam.scale);
+      cam.scale = nextScale;
+      applyCam();
+    }, { passive: false });
+
+    // ==========================================================
+    // DELEGATED INTERACTIONS INSIDE MOCKUPS
+    // ==========================================================
+    document.addEventListener('click', (e) => {
+      const inspBar = e.target.closest('[data-inspect]');
+      if (inspBar) {
+        focusScreen(inspBar.dataset.inspect, true);
+        return;
+      }
+
+      const navBtn = e.target.closest('[data-nav]');
+      if (navBtn) {
+        const target = navBtn.dataset.nav;
+        const isProto = navBtn.dataset.proto === 'true';
+        if (isProto) {
+          MOCK_STATE.protoScreen = target;
+          document.getElementById('proto-device').innerHTML = renderScreenHTML(target, true);
+          document.getElementById('proto-screen-name').textContent = target;
+        } else {
+          focusScreen(target, false);
+        }
+        return;
+      }
+
+      const actEl = e.target.closest('[data-action]');
+      if (actEl) {
+        const act = actEl.dataset.action;
+        const val = actEl.dataset.val;
+        const slot = actEl.closest('.node-screen-slot');
+        const sid = slot ? slot.dataset.screenId : MOCK_STATE.protoScreen;
+
+        if (act === 'm-tab') MOCK_STATE.missionsTab = val;
+        if (act === 'claim-m') MOCK_STATE.claimedMissions[val] = true;
+        if (act === 'inv-mode') MOCK_STATE.invMode = val;
+        if (act === 'up-skill' && MOCK_STATE.skillPts > 0 && MOCK_STATE.skillLevels[val] < 3) {
+          MOCK_STATE.skillPts--;
+          MOCK_STATE.skillLevels[val]++;
+        }
+        if (act === 'codex-sub') MOCK_STATE.codexSub = val;
+        if (act === 'codex-pick') MOCK_STATE.codexSelected = val;
+        if (act === 'rank-tab') MOCK_STATE.rankTab = val;
+        if (act === 'prog-mode') MOCK_STATE.progMode = val;
+        if (act === 'pick-zone') MOCK_STATE.selectedZone = val;
+        if (act === 'toggle-notif') MOCK_STATE.notifOn = !MOCK_STATE.notifOn;
+        if (act === 'toggle-crt') MOCK_STATE.crtOn = !MOCK_STATE.crtOn;
+
+        refreshScreen(sid);
+      }
+    });
+
+    document.addEventListener('input', (e) => {
+      if (e.target.dataset.action === 'vol-range') {
+        MOCK_STATE.volume = Number(e.target.value);
+        refreshScreen('ajustes');
+      }
+    });
+
+    // ==========================================================
+    // TOOLBAR CONTROLS & KEYBOARD SHORTCUTS
+    // ==========================================================
+    const htmlEl = document.documentElement;
+    function toggleTheme() {
+      const next = htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      htmlEl.setAttribute('data-theme', next);
+      document.getElementById('theme-label').textContent = next === 'dark' ? 'Oscuro' : 'Claro';
+    }
+
+    const presets = ['classic', 'signal-flow', 'blueprint', 'editorial'];
+    function setPreset(p) {
+      htmlEl.setAttribute('data-preset', p);
+      document.getElementById('preset-label').textContent = p.replace('-', ' ').replace(/\b\w/g, c => c.toUpperCase());
+      document.getElementById('preset-menu').classList.remove('open');
+    }
+
+    document.getElementById('btn-theme').addEventListener('click', toggleTheme);
+    document.getElementById('btn-preset').addEventListener('click', () => {
+      document.getElementById('preset-menu').classList.toggle('open');
+    });
+    document.querySelectorAll('.preset-option').forEach(btn => {
+      btn.addEventListener('click', () => setPreset(btn.dataset.preset));
+    });
+    document.getElementById('btn-motion').addEventListener('click', (e) => {
+      document.body.classList.toggle('motion-live');
+      e.currentTarget.classList.toggle('is-active');
+    });
+    document.getElementById('btn-outline').addEventListener('click', (e) => {
+      document.getElementById('node-outline').classList.toggle('is-collapsed');
+      e.currentTarget.classList.toggle('is-active');
+    });
+    document.getElementById('btn-fit').addEventListener('click', fitAll);
+    document.getElementById('insp-close').addEventListener('click', () => {
+      document.getElementById('inspector').classList.remove('is-open');
+    });
+    document.getElementById('outline-filter').addEventListener('input', (e) => renderOutline(e.target.value));
+
+    document.getElementById('zoom-in').addEventListener('click', () => { cam.scale = Math.min(1.8, cam.scale * 1.15); applyCam(); });
+    document.getElementById('zoom-out').addEventListener('click', () => { cam.scale = Math.max(0.25, cam.scale * 0.85); applyCam(); });
+    document.getElementById('zoom-reset').addEventListener('click', () => { cam.scale = 1; applyCam(); });
+
+    // Prototype Simulator
+    function openProto() {
+      MOCK_STATE.protoScreen = 'home';
+      document.getElementById('proto-device').innerHTML = renderScreenHTML('home', true);
+      document.getElementById('proto-screen-name').textContent = 'home';
+      document.getElementById('proto-modal').classList.add('is-open');
+    }
+    document.getElementById('btn-proto').addEventListener('click', openProto);
+    document.getElementById('proto-close').addEventListener('click', () => {
+      document.getElementById('proto-modal').classList.remove('is-open');
+    });
+
+    // Legend group quick focus
+    document.querySelectorAll('.legend-item').forEach(li => {
+      li.addEventListener('click', () => {
+        const first = SCREENS.find(s => s.group === li.dataset.focusGroup);
+        if (first) focusScreen(first.id, true);
+      });
+    });
+
+    // Keyboard shortcuts (Archify style)
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT') return;
+      const k = e.key.toLowerCase();
+      if (k === 't') toggleTheme();
+      if (k === 'f') fitAll();
+      if (k === 'p') openProto();
+      if (k === 's') {
+        const cur = htmlEl.getAttribute('data-preset') || 'classic';
+        setPreset(presets[(presets.indexOf(cur) + 1) % presets.length]);
+      }
+      if (k === 'escape') {
+        document.getElementById('proto-modal').classList.remove('is-open');
+        document.getElementById('inspector').classList.remove('is-open');
+        document.getElementById('preset-menu').classList.remove('open');
+      }
+    });
+
+    // INIT
+    renderAllNodes();
+    renderEdges();
+    renderOutline();
+    fitAll();
+  </script>
+</body>
+</html>
