@@ -25,56 +25,45 @@
 
 ### EXPLORA · REPARA · SOBREVIVE
 
+> **"Una aventura post-humana de exploración, puzzles y narrativa en las ruinas automatizadas de una metrópoli olvidada."**
+
 <br>
-
-## BIENVENIDO A LAS RUINAS DE LUMEN
-**"Una aventura post-humana de exploración, puzzles y narrativa en las ruinas automatizadas de una metrópoli olvidada."**
-
 </div>
 
 ---
 
 <a id="indice"></a>
 
-## Índice
-Selecciona cualquier sección para ir directamente a ella.
-1. [Identidad del estudio y proyecto](#identidad)
-2. [Descripción general](#descripción-general)
-3. [Problemática](#problemática)
-4. [Justificación](#justificación)
-5. [Objetivos](#objetivos)
-6. [Público objetivo](#público-objetivo)
-7. [Propuesta de valor](#propuesta-de-valor)
-8. [Solución propuesta y funcionamiento](#solución-propuesta)
-9. [Alcance de la primera versión](#alcance)
-10. [Tecnologías utilizadas](#tecnologías-utilizadas)
-11. [Requerimientos funcionales](#requerimientos-funcionales)
-12. [Requerimientos no funcionales](#requerimientos-no-funcionales)
-13. [Historias de usuario](#historias-de-usuario)
-14. [Reglas de negocio](#reglas-de-negocio)
-15. [Modelos y arquitectura del sistema](#modelos)
-16. [Gestión y planificación del proyecto](#gestión-planificación)
-17. [Roles de usuario](#roles-usuario)
-18. [Interfaces y diseño UI/UX](#interfaces)
-19. [Diagramas interactivos](#diagramas)
-20. [Evaluación del proyecto](#evaluación-del-proyecto)
-21. [Conclusión](#conclusión)
-22. [Equipo de desarrollo y organigrama](#equipo-de-desarrollo)
+## Índice de Contenidos
+
+| # | Sección | # | Sección |
+| :-: | :--- | :-: | :--- |
+| **01** | [Identidad del estudio y proyecto](#identidad) | **12** | [Requerimientos del sistema](#requerimientos) |
+| **02** | [Descripción general](#descripción-general) | **13** | [Historias de usuario](#historias-de-usuario) |
+| **03** | [Problemática](#problemática) | **14** | [Reglas de negocio](#reglas-de-negocio) |
+| **04** | [Justificación](#justificación) | **15** | [Roles de usuario](#roles-usuario) |
+| **05** | [Objetivos](#objetivos) | **16** | [Gestión, planificación y arranque](#gestión-planificación) |
+| **06** | [Público objetivo](#público-objetivo) | **17** | [Interfaces y diseño UI/UX](#interfaces) |
+| **07** | [Propuesta de valor](#propuesta-de-valor) | **18** | [Diagramas interactivos y modelos](#diagramas) |
+| **08** | [Solución propuesta y funcionamiento](#solución-propuesta) | **19** | [Repositorios de código y prototipos](#repositorios-codigo) |
+| **09** | [Alcance de la primera versión](#alcance) | **20** | [Calidad (QA), monitoreo y cierre](#qa-monitoreo-cierre) |
+| **10** | [Arquitectura del sistema](#arquitectura) | **21** | [Equipo de desarrollo y organigrama](#equipo-de-desarrollo) |
+| **11** | [Tecnologías utilizadas](#tecnologías-utilizadas) | **22** | [Matriz maestra de entregables](#entregables-rubrica) |
 
 ---
 
 <a id="identidad"></a>
 
-<div align="center">
-
 ## 1. Identidad del estudio y proyecto
+
+<div align="center">
 
 ### Logotipos de Dimatrek Services
 
 <table>
   <tr>
-    <th align="center">Logo Oscuro</th>
-    <th align="center">Logo Claro</th>
+    <th align="center">Versión Oscura</th>
+    <th align="center">Versión Clara</th>
   </tr>
   <tr>
     <td align="center"><img src="./assets/dimatrek_logo_oscuro.png" alt="Logo Oscuro Dimatrek" height="120"></td>
@@ -93,79 +82,67 @@ Selecciona cualquier sección para ir directamente a ella.
 ### Paleta de colores
 
 <p>
-  La identidad visual de LUMEN combina tonos industriales apagados, metálicos y acentos luminosos de alto contraste para reforzar su atmósfera post-humana y estética retro PSX.
+  La identidad visual de <strong>LUMEN</strong> combina tonos industriales apagados, metálicos y acentos luminosos de alto contraste para reforzar su atmósfera post-humana y estética retro PSX.
 </p>
 
 <img src="./assets/paleta/Paletadecolores.png" alt="Paleta de colores de LUMEN" width="750" />
 
-<br><br>
-
-[Volver al índice](#indice)
-
 </div>
+
+<div align="right"><a href="#indice">Volver al índice</a></div>
 
 ---
 
 <a id="descripción-general"></a>
 
 ## 2. Descripción general
+
 **LUMEN: Crónicas de una Ciudad Olvidada** es un videojuego de aventura, exploración y acción en tercera dimensión que combina una ambientación de ciencia ficción con una narrativa centrada en el misterio y la supervivencia dentro de una ciudad industrial abandonada.
 
-El jugador controla a **M-4**, un androide que explora las ruinas de Lumen, interactúa con personajes, descubre registros del pasado, repara mecanismos y se enfrenta a unidades hostiles. A través de la exploración y la resolución de desafíos, el jugador descubre fragmentos de la historia de la ciudad y de los acontecimientos que provocaron su abandono.
+El jugador controla a **M-4**, un androide que explora las ruinas de Lumen, interactúa con personajes, descubre registros del pasado, repara mecanismos y se enfrenta a unidades hostiles. A través de la exploración y la resolución de desafíos, el jugador reconstruye fragmentos de la historia de la ciudad y los acontecimientos que provocaron su abandono.
 
-El proyecto busca ofrecer una experiencia narrativa inmersiva mediante escenarios de estilo retro, modelos tridimensionales de baja complejidad geométrica y efectos visuales inspirados en los videojuegos de la era PlayStation original.
+La solución integra **tres productos principales** conectados mediante una **API REST**:
 
-La solución contempla tres productos principales:
+* **Videojuego de escritorio (Windows):** Experiencia narrativa inmersiva en 3D con estética retro PSX, exploración, reparación de mecanismos y combate.
+* **Aplicación Web Progresiva (PWA) — Terminal Codex:** Portal multiplataforma orientado a consultar registros narrativos y avances sincronizados.
+* **Aplicación Móvil:** *Companion app* diseñada para brindar acceso portátil a estadísticas, perfil de M-4 y registros del universo de LUMEN.
 
-- **Videojuego de escritorio para Windows:** diseñado para vivir la experiencia narrativa inmersiva, explorar las ruinas de Lumen, reparar mecanismos y enfrentarse a unidades hostiles.
-
-- **Aplicación web progresiva (PWA) Terminal Codex:** orientada a consultar información sincronizada con el videojuego.
-
-- **Aplicación móvil:** diseñada para brindar acceso portátil a los registros, avances e información sincronizada del universo de LUMEN.
-
-Estos productos se conectarán mediante una **API REST**, que gestionará la lógica del sistema y la sincronización de los datos entre el videojuego, la aplicación web y la aplicación móvil.
-
-[Volver al índice](#indice)
+<div align="right"><a href="#indice">Volver al índice</a></div>
 
 ---
 
 <a id="problemática"></a>
 
 ## 3. Problemática
-Los videojuegos de aventura pueden presentar historias lineales que limitan la exploración y el descubrimiento autónomo por parte del jugador. Asimismo, los sistemas de interacción, los combates y la resolución de obstáculos pueden resultar poco integrados cuando no existe una relación clara entre las mecánicas y la narrativa.
 
-Además, los jugadores suelen carecer de herramientas externas que les permitan consultar registros, estadísticas o avances del mundo del juego fuera de la sesión principal en escritorio.
+Los videojuegos de aventura tradicionales suelen presentar estructuras lineales que limitan la exploración y el descubrimiento autónomo. Asimismo, los sistemas de interacción, combate y resolución de obstáculos pierden impacto cuando no existe una conexión orgánica entre las mecánicas y la narrativa.
 
-LUMEN propone abordar estas necesidades mediante una experiencia que combina exploración, combate, reparación de mecanismos e investigación narrativa dentro de un entorno de ciencia ficción, complementada con aplicaciones web y móviles para extender el acceso a la información del juego.
+Por otro lado, los jugadores carecen frecuentemente de herramientas externas que les permitan consultar registros, estadísticas o avances del mundo del juego fuera de su sesión principal en escritorio. **LUMEN** aborda estas necesidades integrando exploración, reparación de circuitos e investigación narrativa con un ecosistema web y móvil sincronizado.
 
-La aceptación de estas mecánicas y la utilidad de las herramientas complementarias deberán validarse con jugadores durante las pruebas del proyecto.
-
-[Volver al índice](#indice)
+<div align="right"><a href="#indice">Volver al índice</a></div>
 
 ---
 
 <a id="justificación"></a>
 
 ## 4. Justificación
-El desarrollo de LUMEN busca ofrecer una experiencia interactiva que conecte directamente las acciones del jugador con el descubrimiento de la historia, utilizando una ambientación retro PSX y escenarios industriales que construyen una identidad visual reconocible.
 
-A nivel técnico, el proyecto permite integrar diversas áreas de la ingeniería de software y el desarrollo de videojuegos —como programación de mecánicas, inteligencia artificial para enemigos, persistencia de datos e integración de servicios web mediante una API REST— separando las responsabilidades entre el cliente de escritorio, el backend y las aplicaciones complementarias.
+El desarrollo de **LUMEN** ofrece una experiencia interactiva que vincula directamente las acciones del jugador con el descubrimiento de la historia, apoyándose en una estética retro PSX y escenarios industriales con identidad propia.
 
-La propuesta integra tres pilares principales:
+A nivel de ingeniería de software, el proyecto integra programación de mecánicas 3D, inteligencia artificial para enemigos, persistencia local/remota y arquitectura de servicios web desacoplados bajo **tres pilares**:
 
-- **Inmersión narrativa:** exploración libre, diálogos y registros ambientales que permiten reconstruir progresivamente la historia de la ciudad.
-- **Ecosistema conectado:** sincronización de datos entre el videojuego, la PWA Terminal Codex y la aplicación móvil mediante una API REST.
-- **Integración tecnológica:** aplicación práctica de arquitectura de software, desarrollo 3D, diseño de interfaces y servicios en la nube.
+1. **Inmersión narrativa:** Exploración libre, diálogos y registros ambientales que permiten reconstruir la historia de la ciudad.
+2. **Ecosistema conectado:** Sincronización de datos en tiempo real entre el videojuego, *Terminal Codex (PWA)* y la aplicación móvil.
+3. **Integración tecnológica:** Aplicación práctica de arquitectura distribuida, diseño UI/UX, contenedorización y observabilidad en la nube.
 
-El funcionamiento, la usabilidad y el rendimiento de estas soluciones deberán verificarse mediante pruebas técnicas y sesiones de evaluación con usuarios.
-
-[Volver al índice](#indice)
+<div align="right"><a href="#indice">Volver al índice</a></div>
 
 ---
 
 <a id="objetivos"></a>
 
 ## 5. Objetivos
+
 ### Objetivo general
 Desarrollar un ecosistema interactivo integrado por un videojuego de aventura y exploración en tercera dimensión, una aplicación web progresiva (PWA) y una aplicación móvil, que permita al jugador investigar una ciudad industrial abandonada, resolver desafíos, enfrentarse a enemigos y descubrir su historia mediante mecánicas interactivas, narrativa ambiental y sincronización de datos.
 
@@ -180,7 +157,7 @@ Desarrollar un ecosistema interactivo integrado por un videojuego de aventura y 
 8. Desarrollar la aplicación web progresiva (**Terminal Codex**) y la **aplicación móvil** para consultar registros, avances e información sincronizada del proyecto.
 9. Evaluar el rendimiento, la estabilidad, la usabilidad y la integración de todos los componentes mediante pruebas técnicas y con usuarios.
 
-[Volver al índice](#indice)
+<div align="right"><a href="#indice">Volver al índice</a></div>
 
 ---
 
@@ -188,29 +165,28 @@ Desarrollar un ecosistema interactivo integrado por un videojuego de aventura y 
 
 ## 6. Público objetivo
 
-| Público | Participación en el proyecto |
-|---|---|
-| **Jugadores de videojuegos de aventura** | Explorar el entorno, resolver desafíos y descubrir la narrativa. |
-| **Aficionados a la ciencia ficción** | Experimentar una ambientación tecnológica y una historia de misterio. |
-| **Jugadores interesados en la estética retro** | Disfrutar de escenarios low-poly y efectos visuales inspirados en la era PSX. |
-| **Usuarios de Terminal Codex** | Consultar la información del juego que esté disponible mediante la aplicación complementaria. |
-| **Desarrolladores y evaluadores** | Comprobar el funcionamiento de las mecánicas, los servicios y la integración entre componentes. |
+| Segmento | Participación en el ecosistema |
+| :--- | :--- |
+| **Jugadores de aventura y exploración** | Recorrer los sectores de Lumen, resolver acertijos y descubrir la narrativa oculta. |
+| **Aficionados a la ciencia ficción** | Experimentar una ambientación post-humana y tecnológica centrada en el misterio. |
+| **Entusiastas de la estética retro** | Disfrutar de modelos *low-poly*, texturas pixeladas y filtro CRT inspirado en la era PSX. |
+| **Usuarios de Terminal Codex** | Consultar archivos desbloqueados y estadísticas de progreso desde web o móvil. |
+| **Desarrolladores y evaluadores** | Auditar la arquitectura distribuida, mecánicas de juego e integración entre servicios. |
 
-[Volver al índice](#indice)
+<div align="right"><a href="#indice">Volver al índice</a></div>
 
 ---
 
 <a id="propuesta-de-valor"></a>
 
 ## 7. Propuesta de valor
-LUMEN: Crónicas de una Ciudad Olvidada ofrece una experiencia diferenciada mediante la combinación de:
 
-- **Estética retro PSX con diseño moderno:** modelos low-poly, texturas pixeladas y filtro CRT configurable que evocan la era clásica de los videojuegos 3D con controles y fluidos actuales.
-- **Narrativa integrada en las mecánicas:** cada mecanismo reparado, diálogo y registro encontrado aporta piezas clave para comprender el abandono de la metrópoli.
-- **Experiencia multiplataforma conectada:** sincronización de progreso y archivos del Codex entre el videojuego de escritorio, la PWA y la aplicación móvil.
-- **Diseño sonoro inmersivo:** música adaptativa y efectos ambientales integrados dinámicamente mediante FMOD Studio.
+* **Estética retro PSX con jugabilidad moderna:** Modelos *low-poly*, texturas pixeladas y filtro CRT configurable combinados con controles fluidos y responsivos.
+* **Narrativa integrada en las mecánicas:** Cada circuito reparado, diálogo y registro encontrado aporta piezas clave para comprender el abandono de la metrópoli.
+* **Experiencia multiplataforma conectada:** Sincronización continua del progreso y archivos del Codex entre escritorio, web (PWA) y móvil.
+* **Diseño sonoro inmersivo:** Música adaptativa y efectos ambientales integrados dinámicamente mediante **FMOD Studio**.
 
-[Volver al índice](#indice)
+<div align="right"><a href="#indice">Volver al índice</a></div>
 
 ---
 
@@ -218,33 +194,20 @@ LUMEN: Crónicas de una Ciudad Olvidada ofrece una experiencia diferenciada medi
 
 ## 8. Solución propuesta y funcionamiento
 
-### Videojuego de escritorio (Windows)
-Desarrollado en **Unity 6 y C#**, permite al jugador:
-- Controlar a M-4 en escenarios tridimensionales interconectados.
-- Explorar zonas industriales, interactuar con personajes secundarios y recolectar objetos.
-- Resolver acertijos ambientales mediante la reparación de circuitos y mecanismos.
-- Enfrentar unidades hostiles gobernadas por inteligencia artificial.
-- Consultar el inventario y el Codex interno, además de guardar el progreso localmente y sincronizarlo con el servidor.
+| Componente | Tecnología | Función principal |
+| :--- | :--- | :--- |
+| **Videojuego de Escritorio** | `Unity 6` · `C#` · `FMOD` | Control de M-4, exploración 3D, combate con IA, reparación de circuitos, guardado local y envío de telemetría. |
+| **Terminal Codex (PWA)** | `React` | Consulta web multiplataforma (con soporte *offline*) de registros narrativos, fichas de personajes y avances. |
+| **Aplicación Móvil** | `Flutter` · `Dart` | Seguimiento portátil del progreso de exploración, perfil robótico y consulta sincronizada del Codex. |
+| **Backend Central** | `FastAPI` · `REST` | Validación de lógica de negocio, autenticación y sincronización de estado entre todas las plataformas. |
 
-### Aplicación web progresiva (PWA) — Terminal Codex
-Desarrollada en **React**, permite al usuario:
-- Acceder desde navegadores de escritorio o móviles sin necesidad de instalación tradicional.
-- Consultar registros narrativos, fichas de personajes, enemigos y avances sincronizados desde la partida.
-- Visualizar información detallada del universo de LUMEN fuera de las sesiones de juego.
-
-### Aplicación móvil
-Desarrollada en **Flutter y Dart**, permite al usuario:
-- Llevar un seguimiento portátil del progreso de exploración y los registros desbloqueados en el Codex.
-- Consultar información sincronizada en tiempo real mediante conexión con la API REST.
-
-### Flujo de uso previsto
+### Flujo de operación
 1. El jugador inicia su partida en el videojuego de escritorio y explora las áreas de Lumen.
-2. Al interactuar con objetos, reparar mecanismos o descubrir registros, el sistema actualiza el progreso local.
-3. Cuando existe conexión, el videojuego envía los datos de avance a la **API REST en FastAPI**.
-4. La API valida y almacena la información, poniéndola a disposición de **Terminal Codex (PWA)** y la **aplicación móvil**.
-5. El usuario consulta sus registros y avances desde cualquiera de las plataformas complementarias.
+2. Al interactuar con objetos, reparar mecanismos o descubrir registros, el sistema actualiza el estado local.
+3. Con conexión activa, el cliente envía los datos de avance a la **API REST en FastAPI**.
+4. La API valida y persiste la información, habilitándola al instante en **Terminal Codex (PWA)** y la **App Móvil**.
 
-[Volver al índice](#indice)
+<div align="right"><a href="#indice">Volver al índice</a></div>
 
 ---
 
@@ -252,99 +215,95 @@ Desarrollada en **Flutter y Dart**, permite al usuario:
 
 ## 9. Alcance de la primera versión
 
-| Elemento | Alcance previsto |
-|---|---|
+| Elemento | Alcance incluido en v1.0 |
+| :--- | :--- |
 | **Plataforma principal** | Videojuego 3D para Windows 10 y Windows 11 (64 bits). |
 | **Protagonista y mecánicas** | Control de M-4, exploración, combate, esquive e interacción con objetos. |
 | **Puzzles** | Mecánicas de reparación de circuitos y mecanismos del entorno. |
 | **Narrativa** | Sistema de diálogos con NPCs, registros ambientales e interfaz de Codex. |
-| **Dirección artística** | Estética low-poly retro PSX con efecto CRT activable/desactivable. |
-| **Ecosistema web y móvil** | API REST, PWA Terminal Codex y aplicación móvil para consulta sincronizada. |
+| **Dirección artística** | Estética *low-poly* retro PSX con efecto CRT activable/desactivable. |
+| **Ecosistema conectado** | API REST, PWA *Terminal Codex* y aplicación móvil para consulta sincronizada. |
 | **Persistencia** | Guardado local de partida y sincronización de registros con el backend. |
 
-### Funciones fuera del alcance inicial
-Salvo que el equipo decida ampliar los objetivos, se propone excluir de la primera versión:
+<details>
+<summary><strong>Ver exclusiones fuera del alcance inicial (v1.0)</strong></summary>
+<br>
 
-- Modo multijugador en línea o cooperativo local.
-- Versiones nativas para consolas.
-- Sistemas de compras integradas o microtransacciones.
-- Funciones de inteligencia artificial generativa en tiempo real.
-- Compatibilidad garantizada con todas las configuraciones de hardware.
-- Funciones adicionales de Terminal Codex o la app móvil que no estén definidas en los contratos de la API.
+* Modo multijugador en línea o cooperativo local.
+* Versiones nativas para consolas (PlayStation, Xbox, Nintendo Switch).
+* Sistemas de compras integradas o microtransacciones.
+* Funciones de inteligencia artificial generativa en tiempo real.
+* Compatibilidad garantizada con configuraciones de hardware fuera de los requisitos mínimos.
+</details>
 
-Estas exclusiones son propuestas de alcance y deberán validarse con el equipo responsable del proyecto.
+<div align="right"><a href="#indice">Volver al índice</a></div>
 
-[Volver al índice](#indice)
+---
+
+<a id="arquitectura"></a>
+
+## 10. Arquitectura del sistema
+
+La solución está diseñada bajo una **arquitectura distribuida y desacoplada** que conecta múltiples clientes (escritorio, web y móvil) con un núcleo de servicios centralizados, permitiendo mantener una identidad y progreso sincronizado a través de todo el ecosistema.
+
+<div align="center">
+  <img src="./assets/modelos/diagramaArquitectura.png" alt="Diagrama de arquitectura de LUMEN" width="900" />
+</div>
+
+* **Diagrama de Arquitectura Interactivo (Figma / GitPages):** `[PENDIENTE: Insertar enlace al Diagrama de Arquitectura]`
+* **Registros de Decisión de Arquitectura (ADR):** `[PENDIENTE: Insertar enlace al PDF de ADRs en /docs]`
+
+### Capas de la arquitectura
+
+* **Capa de Clientes (Frontends):**
+  * **Videojuego Principal (Unity 6):** Experiencia 3D *Low-Poly* con estética retro PSX, soporte para teclado/ratón y mando, encargada de ejecutar mecánicas locales y emitir eventos de progreso.
+  * **Terminal Codex (PWA en React):** Aplicación web progresiva multiplataforma que permite consultar el archivo narrativo sin instalación y con soporte *offline*.
+  * **Aplicación Móvil (Flutter):** *Companion app* para Android/iOS enfocada en el seguimiento portátil de estadísticas, perfil de M-4 y notificaciones.
+* **Núcleo de Servicios (Backend en FastAPI):** API RESTful sobre HTTPS (JSON) que centraliza la lógica de negocio, valida el estado de reparaciones y coordina la sincronización.
+* **Gestión de Identidad (Keycloak):** Autenticación centralizada (SSO mediante OAuth 2.0 / OIDC) que emite tokens JWT verificados mediante JWKS.
+* **Capa de Persistencia y Caché:**
+  * **PostgreSQL:** Base de datos relacional para usuarios, estado de la unidad M-4, partidas guardadas e inventario.
+  * **MongoDB:** Almacenamiento documental para registros de telemetría, bitácoras de exploración y eventos.
+  * **Redis:** Caché en memoria para sesiones activas y control de tasa de peticiones (*rate limiting*).
+* **Observabilidad e Infraestructura:** Stack con **Prometheus**, **Loki** y **Grafana**, desplegado mediante contenedores **Docker** orquestados con **Docker Compose / Kubernetes**.
+
+<div align="right"><a href="#indice">Volver al índice</a></div>
 
 ---
 
 <a id="tecnologías-utilizadas"></a>
 
-## 10. Tecnologías utilizadas
+## 11. Tecnologías utilizadas
 
-| Tecnología | Badge | Uso previsto |
-|---|:---:|---|
-| **Unity 3D / Unity 6** | <img src="https://img.shields.io/badge/Unity-6-000000?logo=unity&logoColor=white" alt="Unity 6"> | Motor para construir el videojuego tridimensional. |
-| **C#** | <img src="https://img.shields.io/badge/C%23-239120?logo=csharp&logoColor=white" alt="C#"> | Programación de mecánicas, interacciones, estados y sistemas del juego. |
-| **Node.js / Express / FastAPI** | <img src="https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white" alt="FastAPI"> <img src="https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white" alt="Node.js"> | Entorno de ejecución del backend y desarrollo de endpoints y servicios HTTP. |
-| **React** | <img src="https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB" alt="React"> | Desarrollo de la aplicación web progresiva complementaria (**Terminal Codex**). |
+| Tecnología | Badge | Uso en el proyecto |
+| :--- | :---: | :--- |
+| **Unity 3D / Unity 6** | <img src="https://img.shields.io/badge/Unity-6-000000?logo=unity&logoColor=white" alt="Unity 6"> | Motor gráfico y de físicas para el videojuego tridimensional. |
+| **C#** | <img src="https://img.shields.io/badge/C%23-239120?logo=csharp&logoColor=white" alt="C#"> | Programación de mecánicas, estados, IA y sistemas del juego. |
+| **FastAPI / Node.js** | <img src="https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white" alt="FastAPI"> <img src="https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white" alt="Node.js"> | Desarrollo de endpoints HTTP, lógica de negocio y servicios REST. |
+| **React** | <img src="https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB" alt="React"> | Desarrollo de la aplicación web progresiva (**Terminal Codex**). |
 | **Flutter y Dart** | <img src="https://img.shields.io/badge/Flutter-02569B?logo=flutter&logoColor=white" alt="Flutter"> <img src="https://img.shields.io/badge/Dart-0175C2?logo=dart&logoColor=white" alt="Dart"> | Desarrollo de la aplicación móvil complementaria. |
-| **API REST y HTTPS** | <img src="https://img.shields.io/badge/API-REST-0284C7" alt="API REST"> | Comunicación segura e intercambio de datos entre el videojuego y los servicios web. |
-| **FMOD Studio** | <img src="https://img.shields.io/badge/FMOD-Studio-000000" alt="FMOD Studio"> | Gestión de música, efectos y audio ambiental. |
+| **PostgreSQL / MongoDB / Redis** | <img src="https://img.shields.io/badge/PostgreSQL-316192?logo=postgresql&logoColor=white" alt="PostgreSQL"> <img src="https://img.shields.io/badge/MongoDB-4EA94B?logo=mongodb&logoColor=white" alt="MongoDB"> <img src="https://img.shields.io/badge/Redis-DC382D?logo=redis&logoColor=white" alt="Redis"> | Persistencia relacional, registros documentales y caché en memoria. |
+| **FMOD Studio** | <img src="https://img.shields.io/badge/FMOD-Studio-000000" alt="FMOD Studio"> | Gestión de música adaptativa, efectos y audio ambiental. |
 | **Docker** | <img src="https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white" alt="Docker"> | Contenedorización y despliegue de servicios del backend. |
-| **Git y GitHub** | <img src="https://img.shields.io/badge/Git-F05032?logo=git&logoColor=white" alt="Git"> <img src="https://img.shields.io/badge/GitHub-181717?logo=github&logoColor=white" alt="GitHub"> | Control de versiones y colaboración durante el desarrollo. |
+| **Prometheus / Grafana / Loki** | <img src="https://img.shields.io/badge/Prometheus-E6522C?logo=prometheus&logoColor=white" alt="Prometheus"> <img src="https://img.shields.io/badge/Grafana-F46800?logo=grafana&logoColor=white" alt="Grafana"> | Monitoreo de métricas, registros y observabilidad del sistema. |
+| **Git y GitHub** | <img src="https://img.shields.io/badge/Git-F05032?logo=git&logoColor=white" alt="Git"> <img src="https://img.shields.io/badge/GitHub-181717?logo=github&logoColor=white" alt="GitHub"> | Control de versiones y colaboración continua. |
 
-Las tecnologías y sus responsabilidades deberán contrastarse con los archivos de configuración y el código actual del repositorio.
-
-[Volver al índice](#indice)
-
----
-
-<a id="requerimientos-funcionales"></a>
-
-## 11. Requerimientos funcionales
-
-| ID | Requerimiento |
-|---|---|
-| **RF-01** | El sistema permitirá controlar el movimiento del protagonista M-4. |
-| **RF-02** | El jugador podrá explorar los escenarios disponibles. |
-| **RF-03** | El sistema permitirá interactuar con objetos y mecanismos habilitados. |
-| **RF-04** | El jugador podrá reparar los mecanismos definidos por el juego. |
-| **RF-05** | El sistema permitirá combatir contra enemigos. |
-| **RF-06** | Los enemigos ejecutarán los comportamientos definidos para cada tipo de unidad. |
-| **RF-07** | El jugador podrá interactuar con personajes secundarios. |
-| **RF-08** | El sistema permitirá consultar diálogos y registros narrativos. |
-| **RF-09** | El jugador podrá consultar las interfaces de inventario y Codex disponibles. |
-| **RF-10** | El sistema permitirá guardar y recuperar el progreso local. |
-| **RF-11** | El videojuego podrá intercambiar información con el backend mediante la API REST. |
-| **RF-12** | Terminal Codex podrá consultar y mostrar la información expuesta por la API. |
-| **RF-13** | El sistema reproducirá los recursos de audio configurados. |
-| **RF-14** | El jugador podrá desactivar el efecto CRT cuando la opción esté disponible. |
-
-[Volver al índice](#indice)
+<div align="right"><a href="#indice">Volver al índice</a></div>
 
 ---
 
-<a id="requerimientos-no-funcionales"></a>
+<a id="requerimientos"></a>
 
-## 12. Requerimientos no funcionales
+## 12. Requerimientos del sistema
 
-| ID | Requerimiento |
-|---|---|
-| **RNF-01** | El videojuego deberá buscar un objetivo de rendimiento de 60 FPS en equipos compatibles. |
-| **RNF-02** | La versión de escritorio deberá orientarse a Windows 10 y Windows 11 de 64 bits, sujeto a validación. |
-| **RNF-03** | El código deberá organizarse de forma modular para facilitar su mantenimiento. |
-| **RNF-04** | Las comunicaciones con el backend deberán utilizar HTTPS en producción. |
-| **RNF-05** | El sistema deberá validar los datos recibidos por la API. |
-| **RNF-06** | Los errores de comunicación deberán gestionarse sin bloquear innecesariamente las funciones locales. |
-| **RNF-07** | El guardado local deberá conservar de manera coherente el progreso que se haya definido como persistente. |
-| **RNF-08** | La interfaz deberá proporcionar información comprensible sobre las acciones y los estados del juego. |
-| **RNF-09** | Los recursos audiovisuales deberán mantener coherencia con la dirección artística definida. |
-| **RNF-10** | La API y Terminal Codex deberán utilizar contratos de comunicación documentados. |
-| **RNF-11** | Las credenciales y los secretos de configuración no deberán exponerse en el repositorio. |
-| **RNF-12** | Los componentes deberán someterse a pruebas de funcionamiento, integración y compatibilidad. |
+Las especificaciones técnicas y funcionales de **LUMEN: Crónicas de una Ciudad Olvidada** se encuentran consolidadas en un documento formal que define el comportamiento esperado y los estándares de calidad del ecosistema:
 
-[Volver al índice](#indice)
+* **Requerimientos Funcionales (`RF-01` a `RF-14`):** Mecánicas centrales del videojuego (control de M-4, exploración, combate, IA enemiga, reparación de circuitos e interacción con NPCs), gestión narrativa (diálogos, inventario y Codex), guardado local y sincronización vía API REST.
+* **Requerimientos No Funcionales (`RNF-01` a `RNF-12`):** Criterios de rendimiento (60 FPS en Windows 10/11 64 bits), arquitectura modular, seguridad en comunicaciones (HTTPS, validación y protección de credenciales), tolerancia a fallos de red y coherencia visual retro PSX.
+
+> **[Consultar Especificación de Requerimientos (PDF)](./docs/Requerimientos%20del%20Proyecto%20LUMEN.pdf)**
+
+<div align="right"><a href="#indice">Volver al índice</a></div>
 
 ---
 
@@ -352,71 +311,14 @@ Las tecnologías y sus responsabilidades deberán contrastarse con los archivos 
 
 ## 13. Historias de usuario
 
-### HU-01. Controlar al protagonista
-Como jugador, quiero controlar a M-4 mediante el teclado, para explorar los escenarios y avanzar en la aventura.
+Catálogo funcional de **LUMEN: Crónicas de una Ciudad Olvidada** (*DIMATREK Services*), que reúne las **8 historias de usuario principales (`HU-01` a `HU-08`)** junto con sus criterios de aceptación:
 
-**Criterios de aceptación:**
-- El personaje responde a los controles configurados.
-- El movimiento respeta los límites del escenario.
-- Las acciones de movimiento no bloquean las interacciones disponibles.
+* **Jugabilidad y narrativa:** Control de M-4, exploración de ruinas, reparación de circuitos, combate contra enemigos y consulta de diálogos/registros.
+* **Sistema y ecosistema:** Guardado de progreso, sincronización web con **Terminal Codex** y ajuste gráfico (efecto CRT).
 
-### HU-02. Explorar la ciudad
-Como jugador, quiero explorar las ruinas de Lumen, para descubrir lugares, objetos e información narrativa.
+> **[Consultar Historias de Usuario y Criterios de Aceptación (PDF)](./docs/Historias%20de%20Usuario%20LUMEN.pdf)**
 
-**Criterios de aceptación:**
-- El jugador puede recorrer las áreas habilitadas.
-- Los objetos interactivos pueden utilizarse cuando se cumplen sus condiciones.
-- Los elementos narrativos disponibles pueden consultarse.
-
-### HU-03. Reparar mecanismos
-Como jugador, quiero reparar circuitos y mecanismos, para superar obstáculos y avanzar.
-
-**Criterios de aceptación:**
-- El sistema identifica los mecanismos reparables.
-- La interacción respeta las condiciones definidas.
-- Una reparación válida actualiza el estado correspondiente.
-
-### HU-04. Enfrentar enemigos
-Como jugador, quiero combatir y esquivar ataques, para sobrevivir a los enfrentamientos.
-
-**Criterios de aceptación:**
-- Las acciones de combate disponibles responden a los controles.
-- Los enemigos ejecutan sus comportamientos programados.
-- El resultado del enfrentamiento actualiza el estado del juego cuando corresponda.
-
-### HU-05. Descubrir la narrativa
-Como jugador, quiero consultar diálogos y registros, para comprender la historia de Lumen.
-
-**Criterios de aceptación:**
-- Los diálogos se muestran cuando se inicia una interacción válida.
-- Los registros disponibles pueden consultarse.
-- El contenido mostrado corresponde a los datos definidos por el juego.
-
-### HU-06. Guardar el progreso
-Como jugador, quiero conservar mi progreso, para continuar la partida posteriormente.
-
-**Criterios de aceptación:**
-- El sistema guarda el estado definido para la partida.
-- Los datos pueden recuperarse al reiniciar.
-- Los errores de guardado se notifican correctamente.
-
-### HU-07. Consultar información en Terminal Codex
-Como usuario de Terminal Codex, quiero consultar la información sincronizada con el videojuego, para acceder a los registros disponibles desde una aplicación web.
-
-**Criterios de aceptación:**
-- La aplicación consulta los endpoints definidos.
-- La información recibida se muestra correctamente.
-- Los errores de comunicación se presentan de manera comprensible.
-
-### HU-08. Ajustar los efectos gráficos
-Como jugador, quiero desactivar el efecto CRT, para adaptar la experiencia a las capacidades de mi equipo.
-
-**Criterios de aceptación:**
-- La opción de configuración está disponible.
-- El efecto deja de aplicarse cuando se desactiva.
-- Las demás funciones del videojuego continúan operando.
-
-[Volver al índice](#indice)
+<div align="right"><a href="#indice">Volver al índice</a></div>
 
 ---
 
@@ -424,8 +326,8 @@ Como jugador, quiero desactivar el efecto CRT, para adaptar la experiencia a las
 
 ## 14. Reglas de negocio
 
-| ID | Regla |
-|---|---|
+| ID | Regla de Negocio |
+| :---: | :--- |
 | **RN-01** | M-4 será el protagonista controlado directamente por el jugador. |
 | **RN-02** | Las interacciones solo podrán ejecutarse cuando se cumplan las condiciones definidas para cada objeto o personaje. |
 | **RN-03** | Un mecanismo solo se considerará reparado cuando la operación se complete correctamente. |
@@ -439,195 +341,231 @@ Como jugador, quiero desactivar el efecto CRT, para adaptar la experiencia a las
 | **RN-11** | La API deberá validar las solicitudes antes de procesar operaciones que modifiquen datos. |
 | **RN-12** | Los datos protegidos deberán estar disponibles únicamente para los componentes o usuarios autorizados. |
 
-[Volver al índice](#indice)
-
----
-
-<a id="modelos"></a>
-
-## 15. Modelos y arquitectura del sistema
-
-### Canvas del proyecto
-<div align="center">
-  <img src="assets/modelos/canvas.png" alt="Canvas del proyecto LUMEN" width="900" />
-</div>
-
-### Diagrama de arquitectura
-<div align="center">
-  <img src="assets/modelos/diagramaArquitectura.png" alt="Diagrama de arquitectura de LUMEN" width="900" />
-</div>
-
-### Diagrama de roles
-<div align="center">
-  <img src="assets/modelos/diagramaRoles.png" alt="Diagrama de roles de LUMEN" width="900" />
-</div>
-
-[Volver al índice](#indice)
-
----
-
-<a id="gestión-planificación"></a>
-
-## 16. Gestión y planificación del proyecto
-Esta sección reúne los recursos de organización, gobernanza y planificación temporal utilizados por **Dimatrek Services** para dar seguimiento al desarrollo de LUMEN.
-
-### Diagrama de Workflow
-Representa el flujo de trabajo del equipo, mostrando las etapas de desarrollo, integración de assets, programación y pruebas de calidad.
-
-- **Enlace:** [Ver Diagrama de Work Flow en GitHub Pages](https://devfntxy.github.io/Lumen/models/workflow/lumen_workflow.html)
-
-<div align="center">
-  <img src="./assets/modelos/workflow.png" alt="Diagrama de Workflow de LUMEN" width="850" />
-</div>
-
-### Diagrama de Gantt
-Visualiza la planificación temporal del proyecto, incluyendo las actividades programadas, fechas de entrega y organización por sprints.
-
-<div align="center">
-  <img src="assets/modelos/diagramaGantt.png" alt="Diagrama de Gantt de LUMEN" width="850" />
-</div>
-
-[Volver al índice](#indice)
+<div align="right"><a href="#indice">Volver al índice</a></div>
 
 ---
 
 <a id="roles-usuario"></a>
 
-## 17. Roles de usuario
-El diagrama de roles permite visualizar los perfiles que interactuarán con LUMEN y los permisos asignados a cada uno dentro del ecosistema.
+## 15. Roles de usuario
 
-- **Estatus:** Completado
-- **Enlace:** [Ver Diagrama de Roles Interactivo](https://devfntxy.github.io/Lumen/models/role/AFTERLIGHT%20%C2%B7%20Diagrama%20de%20roles%20y%20permisos.html)
+El modelo de control de acceso define los perfiles que interactúan con el ecosistema de **LUMEN**, delimitando sus privilegios operativos y nivel de participación:
+
+* **Enlace interactivo:** [Ver Diagrama de Roles y Permisos en GitHub Pages](https://devfntxy.github.io/Lumen/models/role/AFTERLIGHT%20%C2%B7%20Diagrama%20de%20roles%20y%20permisos.html)
 
 <div align="center">
   <img src="./assets/modelos/rolesdeusuario.png" alt="Diagrama de roles de usuario" width="900" />
 </div>
 
-[Volver al índice](#indice)
+| Perfil | Nivel de acceso | Responsabilidades y capacidades dentro del ecosistema |
+| :--- | :--- | :--- |
+| **Admin / Dev** | Control total | Administra la configuración global, despliega actualizaciones, gestiona usuarios y monitorea el rendimiento y seguridad. |
+| **Tester / Docente** | Auditoría y QA | Accede a menús de depuración (*debug*), verifica mecánicas, audita logs del sistema y documenta reportes de incidencias. |
+| **Jugador Principal** | Acceso completo | Experimenta la campaña principal completa, explora todos los sectores, desbloquea el Codex y sincroniza su progreso. |
+| **Unidad Prototipo** | Acceso limitado | Ejecuta versiones de prueba temprana (*builds* iniciales), valida controles base y envía retroalimentación técnica. |
+| **Comunidad** | Participación externa | Consulta información pública del universo de LUMEN, comparte sugerencias y participa en dinámicas de validación. |
+
+<div align="right"><a href="#indice">Volver al índice</a></div>
+
+---
+
+<a id="gestión-planificación"></a>
+
+## 16. Gestión, planificación y arranque del proyecto
+
+Esta sección concentra la documentación formal de inicio, gobernanza, presupuesto y planificación temporal utilizada por **Dimatrek Services**:
+
+### Documentos de Arranque y Gobernanza (PDF)
+* **Acta de Constitución del Proyecto (Project Charter):** [Consultar Acta de Constitución (PDF)](./docs/Acta_de_Constitucion_LUMEN%20(2).pdf)
+* **Estructura de Desglose de Trabajo (EDT):** `[PENDIENTE: Insertar enlace al PDF en /docs]`
+* **Presupuesto del Proyecto:** `[PENDIENTE: Insertar enlace al PDF en /docs]`
+* **Matriz RACI de Asignación de Roles:** [Consultar Matriz RACI (PDF)](./docs/Diagrama_Raci.pdf) · *(Versión web: [Ver Diagrama RACI Interactivo](https://devfntxy.github.io/Lumen/models/RACI/Diagrama-raci.html))*
+
+### Diagrama de Workflow
+Define el ciclo operativo de trabajo del equipo, detallando las etapas de diseño conceptual, producción de assets 3D/audio, programación, integración continua y pruebas QA.
+* **Enlace:** [Ver Diagrama de Workflow en GitHub Pages](https://devfntxy.github.io/Lumen/models/workflow/lumen_workflow.html)
+
+<div align="center">
+  <img src="./assets/modelos/workflow.png" alt="Diagrama de Workflow de LUMEN" width="850" />
+</div>
+
+### Diagrama de Gantt Interactivo (con GitLog)
+Presenta la planificación temporal del proyecto, desglosando fases de ejecución, hitos de entrega, dependencias entre tareas e integración con el historial de commits.
+* **Enlace:** [Ver Diagrama de Gantt en GitHub Pages](https://devfntxy.github.io/Lumen/models/gant/diagrama_gant_lumen.html)
+
+<div align="center">
+  <img src="./assets/modelos/gant.png" alt="Diagrama de Gantt de LUMEN" width="850" />
+</div>
+
+<div align="right"><a href="#indice">Volver al índice</a></div>
 
 ---
 
 <a id="interfaces"></a>
 
-## 18. Interfaces y diseño UI/UX
-Esta sección presenta la evolución visual de las interfaces del videojuego, la PWA Terminal Codex y la aplicación móvil antes y durante su implementación.
+## 17. Interfaces y diseño UI/UX
+
+Evolución visual de las interfaces del videojuego, la PWA *Terminal Codex* y la aplicación móvil, desde los bocetos iniciales hasta el prototipado interactivo de alta fidelidad:
 
 ### Sketches de la aplicación
-Bocetos iniciales de las pantallas, HUD del jugador y flujos de navegación entre vistas.
-
-- **Estatus:** Completado
-- **Enlace:** [Ver Diagrama de Navegación de Sketches](https://devfntxy.github.io/Lumen/models/diagrama%20de%20frecuencia/DiagramaDeSketchesLumen.html)
+Bocetos iniciales que definen la estructura base del HUD del jugador, pantallas principales y el mapa de navegación.
+* **Enlace:** [Ver Diagrama de Navegación de Sketches](https://devfntxy.github.io/Lumen/models/diagrama%20de%20frecuencia/DiagramaDeSketchesLumen.html)
 
 <div align="center">
   <img src="./assets/modelos/diagrama_de_sketches.png" alt="Sketches de LUMEN" width="850" />
 </div>
 
 ### Wireframes
-Esquema estructural que define la distribución del contenido, la jerarquía visual y la navegación de las interfaces de usuario.
-
-- **Estatus:** Completado
-- **Enlace:** [Ver Wireframes Interactivos](https://devfntxy.github.io/Lumen/Interfaces/wireframes/index.html)
+Esquemas estructurales de baja fidelidad que establecen la jerarquía de información y flujos de interacción.
+* **Enlace:** [Ver Wireframes Interactivos](https://devfntxy.github.io/Lumen/Interfaces/wireframes/index.html)
 
 <div align="center">
   <img src="./assets/modelos/sketches.png" alt="Wireframes de LUMEN" width="850" />
 </div>
 
-### Diseño en Figma / Prototipo UI
-Propuesta visual de alta fidelidad que define los componentes, tipografías y estilos aplicados en las interfaces del proyecto.
+### Guía de Estilos, Mockups y Prototipo Interactivo (Figma)
+Propuesta visual de alta fidelidad que consolida el sistema de diseño, tipografías, paleta cromática, mockups y flujos navegables.
+* **Guía de Estilos Gráficos (Figma):** [Ver Guía de Estilo Visual en Figma](https://www.figma.com/design/vtcoMmHg65wQIZSU1R516C/Lumen-%E2%80%94-Gu%C3%ADa-de-estilo-visual?node-id=0-1&p=f&t=4lw4SGQIK2yMMuSV-0)
+* **Mockups de Alta Fidelidad:** [Ver Mockups en GitHub Pages](https://devfntxy.github.io/Lumen/models/mokups/lumen-archify-mockups.html)
+* **Prototipo Interactivo:** [Ver Prototipo en Figma](https://www.figma.com/design/vtcoMmHg65wQIZSU1R516C/Lumen-%E2%80%94-Gu%C3%ADa-de-estilo-visual?node-id=0-1&p=f&t=4lw4SGQIK2yMMuSV-0)
 
 <div align="center">
-  <img src="assets/pantallas/figma.png" alt="Diseño en Figma de LUMEN" width="850" />
+  <img src="./assets/modelos/figma.png" alt="Diseño en Figma de LUMEN" width="850" />
 </div>
 
-[Volver al índice](#indice)
+<div align="right"><a href="#indice">Volver al índice</a></div>
 
 ---
 
 <a id="diagramas"></a>
 
-## 19. Diagramas interactivos
+## 18. Diagramas interactivos y modelos
 
-### Business Model Canvas Interactivo
-- **Descripción:** Modelo de negocio estructurado en nueve bloques clave que define la propuesta de valor, segmentos, canales y estructura operativa de LUMEN.
-- **Estatus:** Completado
-- **Enlace:** [Ver Canvas Interactivo](https://devfntxy.github.io/Lumen/models/canvas/proyecto_lumen_business_model_canvas.html)
+### Business Model Canvas
+Modelo de negocio estructurado en nueve bloques estratégicos que define la propuesta de valor, segmentos de audiencia, canales de distribución y estructura operativa de **LUMEN**.
+* **Enlace:** [Ver Business Model Canvas Interactivo](https://devfntxy.github.io/Lumen/models/canvas/proyecto_lumen_business_model_canvas.html)
 
----
+<div align="center">
+  <img src="./assets/modelos/canvas.png" alt="Canvas del proyecto LUMEN" width="900" />
+</div>
 
-### Diagrama de Roles de Usuario
-- **Descripción:** Diagrama interactivo de roles de usuario y permisos dentro del ecosistema del proyecto.
-- **Estatus:** Completado
-- **Enlace:** [Ver Diagrama de Roles](https://devfntxy.github.io/Lumen/models/role/AFTERLIGHT%20%C2%B7%20Diagrama%20de%20roles%20y%20permisos.html)
+<div align="right"><a href="#indice">Volver al índice</a></div>
 
 ---
 
-### Diagrama de Navegación de Sketches
-- **Descripción:** Mapa interactivo de frecuencias y transiciones entre los bocetos iniciales de las pantallas del proyecto.
-- **Estatus:** Completado
-- **Enlace:** [Ver Diagrama de Sketches](https://devfntxy.github.io/Lumen/models/diagrama%20de%20frecuencia/DiagramaDeSketchesLumen.html)
+<a id="repositorios-codigo"></a>
+
+## 19. Repositorios de código y prototipos
+
+Acceso directo al código fuente, documentación técnica y entregables ejecutables de cada módulo del ecosistema **LUMEN**:
+
+| Módulo | Stack Tecnológico | Enlace al Código / Entregable |
+| :--- | :--- | :--- |
+| **Prototipo del Videojuego** | `Unity 6` · `C#` · `FMOD` | [Ver Repositorio en GitHub](https://github.com/DiegoMiguel04/Lumen) |
+| **Código del API Backend** | `FastAPI` · `Python` · `Docker` | [Ver Código en Google Drive](https://drive.google.com/file/d/1Qg-jR5kNToDMQTiyrd9-18vE5ZkQ5_bV/view?usp=sharing) |
+| **Código de la PWA (Terminal Codex)** | `React` · `TypeScript/JS` | [Ver Repositorio en GitHub](https://github.com/DevFntxy/Lumen_mobile.git) |
+| **Código del Prototipo Móvil** | `Flutter` · `Dart` | [Ver Repositorio en GitHub](https://github.com/DevFntxy/Lumen_mobile.git) |
+
+<div align="right"><a href="#indice">Volver al índice</a></div>
 
 ---
 
-### Diagrama RACI
-- **Descripción:** Modelo conceptual que establece la gobernanza, ejecución y canalización de avances entre los 4 integrantes del equipo de desarrollo de LUMEN.
-- **Estatus:** Completado
-- **Enlace:** [Ver Diagrama RACI](https://devfntxy.github.io/Lumen/models/RACI/Diagrama-raci.html)
+<a id="qa-monitoreo-cierre"></a>
 
-[Volver al índice](#indice)
+## 20. Calidad (QA), monitoreo y cierre
 
----
+### Aseguramiento de Calidad (QA), Pruebas y Liberación
+Para validar el correcto funcionamiento, despliegue e integridad de **LUMEN**, la estrategia de verificación se ha consolidado en dos entregables complementarios que integran de forma conjunta el **Plan de Pruebas de Software**, los **Casos de Prueba** (generación de artefacto `dist/`, validación estática HTML/recursos, sintaxis de `docker-compose` y pruebas de contenedor Nginx/endpoint `/health`) y el **Informe de Ejecución y Diagnóstico Técnico**:
 
-<a id="evaluación-del-proyecto"></a>
+* **Ficha Técnica de Liberación, Despliegue y Pruebas (Documento Técnico PDF):** [Consultar Ficha Técnica DevOps y QA (PDF)](./docs/Ficha-tecnica-DevOps-Dimatrek-Services.pdf)
+* **Presentación Ejecutiva de Liberación y Pruebas (Diapositivas PDF):** [Consultar Presentación DevOps & QA (PDF)](./docs/LUMEN-liberacion-despliegue-y-pruebas.pdf)
 
-## 20. Evaluación del proyecto
-Para comprobar el funcionamiento de LUMEN se propone evaluar los siguientes aspectos:
+### Monitoreo y Observabilidad
+* **Reportes de Grafana / Loki / Prometheus:** [Ver Dashboard Público en Grafana](https://nimblemarlin3428.grafana.net/public-dashboards/d3e2c905c4ec46fc8d8394714cf775cc)
 
-- **Mecánicas:** verificar el movimiento, las interacciones, las reparaciones y el combate.
-- **Inteligencia artificial:** comprobar que los enemigos ejecuten los comportamientos previstos.
-- **Narrativa:** verificar la presentación de diálogos y registros.
-- **Persistencia:** comprobar que el progreso se guarde y recupere correctamente.
-- **Integración:** verificar el intercambio de información entre el videojuego, la API y Terminal Codex.
-- **Rendimiento:** medir los FPS, los tiempos de carga y el consumo de recursos en equipos de prueba.
-- **Usabilidad:** evaluar la claridad de los controles, las interfaces y las indicaciones del sistema.
-- **Compatibilidad:** probar el funcionamiento en los entornos de Windows previstos.
+<div align="center">
+  <img src="./assets/modelos/Grafana.png" alt="Grafana de Dimatrek Services" width="850" />
+</div>
 
-Los resultados de las pruebas permitirán identificar errores y determinar si los requisitos de calidad se cumplen.
+### Cierre del Proyecto
+* **Acta de Cierre de Proyecto:** `[PENDIENTE: Insertar enlace al PDF en /docs]`
+* **Evaluación Interna a los Miembros del Equipo:** `[PENDIENTE: Insertar enlace al PDF en /docs]`
 
-[Volver al índice](#indice)
+<a id="pitch"></a>
+### Video Exposición de Proyectos (Pitch)
+* **Pitch Oficial en YouTube:** [Ver Video Pitch en YouTube](https://www.youtube.com/watch?v=AexzKiWid9g)
 
----
-
-<a id="conclusión"></a>
-
-## 21. Conclusión
-LUMEN: Crónicas de una Ciudad Olvidada es un proyecto que integra el desarrollo de videojuegos tridimensionales con mecánicas de exploración, combate, reparación e investigación narrativa. Su propuesta combina una identidad visual retro con una arquitectura que contempla la comunicación entre una aplicación de escritorio y una aplicación web complementaria.
-
-La documentación establece una base para definir los objetivos, el alcance, los requisitos funcionales y no funcionales, las historias de usuario y las reglas de negocio del proyecto.
-
-Antes de utilizarla como especificación definitiva, se deberán verificar las funcionalidades implementadas, los endpoints disponibles, los datos sincronizados y las características técnicas reales de la versión actual.
-
-[Volver al índice](#indice)
+<div align="right"><a href="#indice">Volver al índice</a></div>
 
 ---
 
 <a id="equipo-de-desarrollo"></a>
 
-## 22. Equipo de desarrollo y organigrama
+## 21. Equipo de desarrollo y organigrama
 
-| Integrante | Rol | Principales responsabilidades | Perfil |
-|---|---|---|---|
-| **Erick Matias** | Project Manager / Compositor musical secundario | Gestión del backlog en Jira y composición musical en LMMS/Cakewalk, diseño de SFX y mezcla en FMOD. | [@EMATIAS](https://github.com/EMATIAS230045) |
-| **Derek Sesni** | Lead Programmer / Game Designer | Arquitectura en C#, mecánicas de juego, integración de FMOD y sincronización con la PWA. | [@DevFntxy](https://github.com/DevFntxy) |
-| **Diego Rivera** | Artista 2D / 3D / Compositor musical principal | Modelado low-poly en Blender, animaciones, texturizado PSX, interfaz visual y composición musical en LMMS/Cakewalk, diseño de SFX y mezcla en FMOD. | [@DiegoMiguel04](https://github.com/DiegoMiguel04) |
-| **José García** | Documentador principal / Tester QA | Creación de documentos guía para el desarrollo, pruebas de calidad y control de riesgos. | [@ppyo1234](https://github.com/ppyo1234) |
+| Integrante | Rol | Principales responsabilidades | GitHub |
+| :--- | :--- | :--- | :---: |
+| **Erick Matias** | Project Manager / Compositor musical secundario | Gestión del backlog en Jira, composición musical en LMMS/Cakewalk, diseño de SFX y mezcla en FMOD. | [@EMATIAS](https://github.com/EMATIAS230045) |
+| **Derek Sesni** | Lead Programmer / Game Designer | Arquitectura en C#, mecánicas de juego, integración de FMOD y sincronización con backend y PWA. | [@DevFntxy](https://github.com/DevFntxy) |
+| **Diego Rivera** | Artista 2D / 3D / Compositor musical principal | Modelado *low-poly* en Blender, animaciones, texturizado PSX, interfaz visual, composición y mezcla en FMOD. | [@DiegoMiguel04](https://github.com/DiegoMiguel04) |
+| **José García** | Documentador principal / Tester QA | Documentación técnica y de gestión, diseño y ejecución de pruebas de calidad y control de riesgos. | [@ppyo1234](https://github.com/ppyo1234) |
 
 ### Organigrama del estudio
 
 <div align="center">
-  <img src="assets/Organigrama.png" alt="Organigrama de Dimatrek Services" width="850" />
+  <img src="./assets/Organigrama.png" alt="Organigrama de Dimatrek Services" width="850" />
 </div>
 
-[Volver al índice](#indice)
+<div align="right"><a href="#indice">Volver al índice</a></div>
+
+---
+
+<a id="entregables-rubrica"></a>
+
+## 22. Matriz maestra de entregables
+
+> **Integrante / Responsable de entrega:** `Marco A. Ramírez` — **Matrícula:** `[INSERTAR MATRÍCULA]`
+
+### Fase 1: Arranque del Proyecto
+| Entregable | Formato | Estatus | Enlace |
+| :--- | :---: | :---: | :--- |
+| **Business Model Canvas** | Figma / GitPages | Completado | [Ver Canvas Interactivo](https://devfntxy.github.io/Lumen/models/canvas/proyecto_lumen_business_model_canvas.html) |
+| **Acta de constitución de proyecto (Project Charter)** | PDF en GitHub | Completado | [Ver Acta de Constitución (PDF)](./docs/Acta_de_Constitucion_LUMEN%20(2).pdf) |
+| **Requerimientos de software** | PDF en GitHub | Completado | [Ver Requerimientos (PDF)](./docs/Requerimientos%20del%20Proyecto%20LUMEN.pdf) |
+| **Estructura de desglose de trabajo (EDT)** | PDF en GitHub | Pendiente | `[Insertar enlace PDF]` |
+| **Registros de Decisión de Arquitectura (ADR)** | PDF en GitHub | Pendiente | `[Insertar enlace PDF]` |
+| **Historias de usuario y criterios de aceptación** | PDF en GitHub | Completado | [Ver Historias de Usuario (PDF)](./docs/Historias%20de%20Usuario%20LUMEN.pdf) |
+| **Presupuesto del proyecto** | PDF en GitHub | Pendiente | `[Insertar enlace PDF]` |
+| **Matriz RACI de asignación de roles** | PDF en GitHub | Completado | [Ver Matriz RACI (PDF)](./docs/Diagrama_Raci.pdf) *(Web: [Ver RACI](https://devfntxy.github.io/Lumen/models/RACI/Diagrama-raci.html))* |
+
+### Fase 2: Diseño y Desarrollo
+| Entregable | Formato | Estatus | Enlace |
+| :--- | :---: | :---: | :--- |
+| **Diagrama de Arquitectura** | Figma / GitPages | Pendiente | `[Insertar enlace Figma/GitPages]` |
+| **Diagrama de Roles de Usuario** | Figma / GitPages | Completado | [Ver Diagrama de Roles](https://devfntxy.github.io/Lumen/models/role/AFTERLIGHT%20%C2%B7%20Diagrama%20de%20roles%20y%20permisos.html) |
+| **Guía de Estilos Gráficos** | Figma / GitPages | Completado | [Ver Guía de Estilos en Figma](https://www.figma.com/design/vtcoMmHg65wQIZSU1R516C/Lumen-%E2%80%94-Gu%C3%ADa-de-estilo-visual?node-id=0-1&p=f&t=4lw4SGQIK2yMMuSV-0) |
+| **Sketches** | Figma / GitPages | Completado | [Ver Sketches](https://devfntxy.github.io/Lumen/models/diagrama%20de%20frecuencia/DiagramaDeSketchesLumen.html) |
+| **Wireframes** | Figma / GitPages | Completado | [Ver Wireframes](https://devfntxy.github.io/Lumen/Interfaces/wireframes/index.html) |
+| **Mockups** | Figma / GitPages | Completado | [Ver Mockups en GitPages](https://devfntxy.github.io/Lumen/models/mokups/lumen-archify-mockups.html) |
+| **Prototipo Interactivo de Figma** | Figma / GitPages | Completado | [Ver Prototipo en Figma](https://www.figma.com/design/vtcoMmHg65wQIZSU1R516C/Lumen-%E2%80%94-Gu%C3%ADa-de-estilo-visual?node-id=0-1&p=f&t=4lw4SGQIK2yMMuSV-0) |
+| **Plan, Casos e Informe de Ejecución de Pruebas** | PDF en GitHub | Completado | [Ver Ficha Técnica (PDF)](./docs/Ficha-tecnica-DevOps-Dimatrek-Services.pdf) · [Ver Presentación (PDF)](./docs/LUMEN-liberacion-despliegue-y-pruebas.pdf) |
+| **Código del API (FastAPI / NodeJS)** | Código / Drive | Completado | [Ver Código del API](https://drive.google.com/file/d/1Qg-jR5kNToDMQTiyrd9-18vE5ZkQ5_bV/view?usp=sharing) |
+| **Código del Prototipo Móvil (Flutter)** | Repositorio GitHub | Completado | [Ver Repositorio Móvil](https://github.com/DevFntxy/Lumen_mobile.git) |
+| **Código de la PWA (React)** | Repositorio GitHub | Completado | [Ver Repositorio PWA](https://github.com/DevFntxy/Lumen_mobile.git) |
+| **Prototipo del Videojuego (*)** | Repositorio GitHub | Completado | [Ver Repositorio Videojuego](https://github.com/DiegoMiguel04/Lumen) |
+
+### Fase 3: Monitoreo
+| Entregable | Formato | Estatus | Enlace |
+| :--- | :---: | :---: | :--- |
+| **Diagrama de Gantt Interactivo con GitLog** | Figma / GitPages | Completado | [Ver Diagrama de Gantt](https://devfntxy.github.io/Lumen/models/gant/diagrama_gant_lumen.html) |
+| **Reportes de Grafana / Loki / Prometheus** | Grafana Cloud | Completado | [Ver Dashboard Público en Grafana](https://nimblemarlin3428.grafana.net/public-dashboards/d3e2c905c4ec46fc8d8394714cf775cc) |
+
+### Fase 4: Cierre del Proyecto y Exposición
+| Entregable | Formato | Estatus | Enlace |
+| :--- | :---: | :---: | :--- |
+| **Acta de cierre de proyecto** | PDF en GitHub | Pendiente | `[Insertar enlace PDF]` |
+| **Evaluación Interna a los miembros del Equipo** | PDF en GitHub | Pendiente | `[Insertar enlace PDF]` |
+| **Pitch (Exposición de Proyectos)** | YouTube Público | Completado | [Ver Video Pitch en YouTube](https://www.youtube.com/watch?v=AexzKiWid9g) |
 
 ---
 
@@ -636,7 +574,7 @@ Antes de utilizarla como especificación definitiva, se deberán verificar las f
 ### LUMEN: CRÓNICAS DE UNA CIUDAD OLVIDADA
 **EXPLORA · REPARA · SOBREVIVE**
 
-**"En las ruinas del silencio, cada circuito reparado devuelve un fragmento de memoria."**
+*"En las ruinas del silencio, cada circuito reparado devuelve un fragmento de memoria."*
 
 <br>
 

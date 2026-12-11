@@ -1,0 +1,2592 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Panel de control y cronograma Gantt de LUMEN: Crónicas de una Ciudad Olvidada — Dimatrek Services.">
+  <meta name="theme-color" content="#090c11">
+  <title>LUMEN · Project Control &amp; Gantt</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090c11;
+      --sidebar-bg: #0c1017;
+      --panel: #11171e;
+      --panel-2: #141b23;
+      --line: #29343f;
+      --line-soft: #2b363d;
+      --ink: #eef2f4;
+      --muted: #a2adb7;
+      --teal: #8ce5d2;
+      --teal-dim: #30403e;
+      --gold: #eccb91;
+      --gold-dim: #493e2d;
+      --coral: #e58c8c;
+      --mono: 'DM Mono', monospace;
+      --sans: 'Manrope', system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 85% 8%, #15302c44, transparent 34rem),
+        radial-gradient(ellipse at 25% 65%, #1d2a3833, transparent 30rem),
+        var(--bg);
+      color: var(--ink);
+      font: 14px/1.6 var(--sans);
+    }
+
+    a { color: inherit; }
+    button, select, input { font: inherit; color: inherit; }
+
+    /* LAYOUT CON PANEL LATERAL (SIDEBAR) */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--line);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      padding: 4px 6px;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      border: 1px solid #8ce5d255;
+      background: #090c11;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      flex: none;
+      overflow: hidden;
+    }
+
+    .brand-mark img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .brand-text b {
+      display: block;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .brand-text b em {
+      font-style: normal;
+      color: var(--teal);
+    }
+
+    .brand-text small {
+      display: block;
+      font: 9px var(--mono);
+      letter-spacing: .12em;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .side-label {
+      font: 9px var(--mono);
+      letter-spacing: .14em;
+      color: #6f7c87;
+      padding: 0 10px;
+      margin-bottom: -10px;
+    }
+
+    .side-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-link {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: all .18s ease;
+    }
+
+    .nav-link svg {
+      width: 17px;
+      height: 17px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none;
+    }
+
+    .nav-link:hover {
+      color: var(--ink);
+      background: #141b24;
+    }
+
+    .nav-link.active {
+      color: var(--ink);
+      background: linear-gradient(90deg, #172c2a, #131b24);
+      border-color: #2f4d49;
+      box-shadow: 0 6px 20px #0004;
+    }
+
+    .nav-link.active svg { color: var(--teal); }
+
+    .sidebar-bottom {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .orbit-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid #2c4340;
+      background: linear-gradient(135deg, #122322, #10161d);
+      text-decoration: none;
+      cursor: pointer;
+      transition: border-color .2s;
+    }
+
+    .orbit-card:hover { border-color: var(--teal); }
+
+    .orbit-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--teal);
+      box-shadow: 0 0 10px var(--teal);
+      flex: none;
+    }
+
+    .orbit-card b {
+      display: block;
+      font-size: 12px;
+      line-height: 1.2;
+    }
+
+    .orbit-card small {
+      display: block;
+      font: 10px var(--mono);
+      color: var(--muted);
+    }
+
+    .orbit-arrow {
+      margin-left: auto;
+      color: var(--teal);
+      font-size: 13px;
+    }
+
+    .sidebar-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+    }
+
+    .sidebar-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--teal-dim);
+      background: #18222c;
+      color: var(--teal);
+      font: 700 11px var(--mono);
+      display: grid;
+      place-items: center;
+      position: relative;
+      overflow: hidden;
+      flex: none;
+    }
+
+    .sidebar-avatar img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .sidebar-user b {
+      display: block;
+      font-size: 12px;
+      line-height: 1.2;
+    }
+
+    .sidebar-user small {
+      display: block;
+      font: 10px var(--mono);
+      color: var(--muted);
+    }
+
+    .sidebar-user .more {
+      margin-left: auto;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 1px;
+    }
+
+    /* CONTENIDO PRINCIPAL */
+    .main-content {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      height: 64px;
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      border-bottom: 1px solid var(--line);
+      background: #090c11e6;
+      backdrop-filter: blur(14px);
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mobile-menu {
+      display: none;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 8px;
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+
+    .breadcrumb {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .breadcrumb b { color: var(--ink); font-weight: 700; }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sync-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--teal-dim);
+      background: #0e191a;
+      font: 10px var(--mono);
+      color: var(--teal);
+    }
+
+    .sync-indicator i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--teal);
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--panel);
+      padding: 7px 12px;
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color .2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover { border-color: var(--teal); }
+
+    .primary {
+      background: var(--teal);
+      color: #09110f;
+      border-color: var(--teal);
+    }
+
+    /* VISTAS DE PESTAÑA */
+    .page-view {
+      display: none;
+      padding: 28px;
+      max-width: 1380px;
+      width: 100%;
+      margin: 0 auto;
+      animation: fadeView .2s ease-out;
+    }
+
+    .page-view.active { display: block; }
+
+    @keyframes fadeView {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .eyebrow {
+      font: 10px var(--mono);
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--teal);
+    }
+
+    .page-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .page-heading h1 {
+      margin: 4px 0 4px;
+      font-size: clamp(26px, 3.4vw, 38px);
+      letter-spacing: -.045em;
+      line-height: 1.1;
+    }
+
+    .page-heading h1 span { color: var(--teal); }
+
+    .muted {
+      color: var(--muted);
+      margin: 0;
+      font-size: 13px;
+    }
+
+    .heading-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .period-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      font: 10px var(--mono);
+      color: var(--muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-dim);
+      background: #1b1710;
+      font: 10px var(--mono);
+      color: var(--gold);
+    }
+
+    .status-pill i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+    }
+
+    /* PANELES Y TARJETAS GENÉRICAS */
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel);
+      padding: 18px;
+    }
+
+    .panel-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .panel-heading h2 {
+      margin: 3px 0 0;
+      font-size: 18px;
+      letter-spacing: -.03em;
+    }
+
+    .panel-heading h2 span { color: var(--teal); }
+
+    /* KPI GRID */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: linear-gradient(145deg, #131a22, #0f141b);
+      padding: 16px;
+    }
+
+    .kpi-card small {
+      display: block;
+      font: 9px var(--mono);
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+
+    .kpi-card strong {
+      display: block;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -.04em;
+      margin: 6px 0 3px;
+    }
+
+    .kpi-card span {
+      font: 10px var(--mono);
+      color: var(--teal);
+    }
+
+    .kpi-card.gold span { color: var(--gold); }
+
+    /* RESUMEN GRID */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: 1.35fr .95fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .mini-gantt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mini-gantt-row {
+      display: grid;
+      grid-template-columns: 185px 1fr 42px;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+    }
+
+    .mini-gantt-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 600;
+    }
+
+    .mini-track {
+      height: 10px;
+      border-radius: 999px;
+      background: #1b232e;
+      overflow: hidden;
+    }
+
+    .mini-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .recent-commits-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .recent-commit-item {
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid #212b36;
+      background: #0d1218;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .recent-commit-top {
+      display: flex;
+      justify-content: space-between;
+      font: 9px var(--mono);
+      color: var(--muted);
+    }
+
+    .recent-commit-msg {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .overview-bottom {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .team-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .strip-member {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px;
+      border-radius: 10px;
+      border: 1px solid #222c37;
+      background: #0d1218;
+    }
+
+    .strip-member b { display: block; font-size: 12px; line-height: 1.2; }
+    .strip-member small { display: block; font: 9px var(--mono); color: var(--teal); }
+
+    .evidence-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .evidence-links a {
+      text-decoration: none;
+      font: 10px var(--mono);
+      color: var(--teal);
+      border: 1px solid var(--teal-dim);
+      background: #0d191a;
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+
+    .evidence-links a:hover { border-color: var(--teal); }
+
+    /* CONTROLES Y DIAGRAMA DE GANTT */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: end;
+      padding: 13px 16px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--panel);
+      margin-bottom: 14px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 165px;
+    }
+
+    .control-group label {
+      font: 9px var(--mono);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+    }
+
+    .control-group select,
+    .control-group input {
+      background: #0c1117;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12px;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .control-group select:focus,
+    .control-group input:focus { border-color: var(--teal); }
+
+    .segmented {
+      display: inline-flex;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #0c1117;
+      overflow: hidden;
+    }
+
+    .segmented button {
+      border: 0;
+      background: transparent;
+      padding: 7px 12px;
+      font: 10px var(--mono);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .segmented button.selected {
+      background: var(--teal);
+      color: #09110f;
+      font-weight: 700;
+    }
+
+    .controls-right {
+      margin-left: auto;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .gantt-shell {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #0c1117;
+      overflow: hidden;
+    }
+
+    .gantt-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
+      background: var(--panel);
+    }
+
+    .gantt-title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .gantt-title-group h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .gantt-title-group span {
+      font: 11px var(--mono);
+      color: var(--muted);
+    }
+
+    .gantt-legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font: 10px var(--mono);
+      color: var(--muted);
+    }
+
+    .gantt-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-plan { background: #3b4656; }
+    .dot-done { background: var(--teal); }
+    .dot-prog { background: var(--gold); }
+    .dot-pend { background: #64748b; }
+
+    .gantt-scroll {
+      overflow-x: auto;
+      position: relative;
+    }
+
+    .gantt-table {
+      min-width: 960px;
+      width: 100%;
+      position: relative;
+    }
+
+    .gantt-header-row,
+    .gantt-row-main {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+    }
+
+    .gantt-header-row {
+      background: #10161d;
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 6;
+    }
+
+    .gantt-task-col-head {
+      padding: 11px 16px;
+      font: 10px var(--mono);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+      border-right: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+    }
+
+    .gantt-timeline-head { display: grid; }
+
+    .time-cell {
+      padding: 10px 4px;
+      text-align: center;
+      font: 10px var(--mono);
+      color: var(--muted);
+      border-right: 1px solid #1b232c;
+      white-space: nowrap;
+    }
+
+    .time-cell.month-start {
+      color: var(--teal);
+      background: #12212244;
+    }
+
+    .gantt-row-wrapper {
+      border-bottom: 1px solid #1b232d;
+      transition: background .15s;
+    }
+
+    .gantt-row-wrapper:hover { background: #121922; }
+    .gantt-row-wrapper.expanded { background: #111821; }
+
+    .gantt-row-main {
+      cursor: pointer;
+      min-height: 60px;
+    }
+
+    .gantt-task-info {
+      padding: 10px 14px;
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .task-title-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .task-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .commits-pill-btn {
+      font: 9px var(--mono);
+      color: var(--teal);
+      background: #0e1c1c;
+      border: 1px solid #2b4744;
+      border-radius: 6px;
+      padding: 2px 7px;
+      white-space: nowrap;
+      flex: none;
+    }
+
+    .task-owners-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mini-avatars { display: flex; align-items: center; }
+
+    .mini-avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1.5px solid #0c1117;
+      background: #1c2733;
+      color: var(--teal);
+      font: 9px var(--mono);
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      margin-left: -5px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .mini-avatar:first-child { margin-left: 0; }
+
+    .mini-avatar img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .mini-avatar img[src]:not([src=""]) { display: block; }
+
+    .owners-names {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .gantt-track-area {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background-image: linear-gradient(90deg, #19212a 1px, transparent 1px);
+    }
+
+    .plan-track {
+      position: absolute;
+      height: 20px;
+      border-radius: 7px;
+      background: #1f2733;
+      border: 1px solid #2e3948;
+      display: flex;
+      align-items: center;
+      overflow: visible;
+      z-index: 2;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 6px;
+    }
+
+    .fill-done {
+      background: linear-gradient(90deg, #259b87, var(--teal));
+      box-shadow: 0 0 14px #8ce5d233;
+    }
+
+    .fill-prog {
+      background: linear-gradient(90deg, #c6923a, var(--gold));
+      box-shadow: 0 0 14px #eccb9133;
+    }
+
+    .fill-pend { background: #475569; }
+
+    .pct-label {
+      position: absolute;
+      right: 8px;
+      font: 10px var(--mono);
+      font-weight: 700;
+      color: var(--ink);
+      text-shadow: 0 1px 3px #000c;
+      pointer-events: none;
+    }
+
+    .pct-outside {
+      left: calc(100% + 7px);
+      right: auto;
+      color: var(--muted);
+    }
+
+    .today-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(180deg, #ff8f6b, #eccb91);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .today-tag {
+      position: absolute;
+      top: 3px;
+      transform: translateX(-50%);
+      background: #181f29;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font: 8px var(--mono);
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .deps-layer {
+      position: absolute;
+      top: 0;
+      left: 280px;
+      width: calc(100% - 280px);
+      height: 100%;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .commits-drawer {
+      display: none;
+      background: #090e14;
+      border-top: 1px dashed #263340;
+      padding: 14px 18px 16px 24px;
+    }
+
+    .gantt-row-wrapper.expanded .commits-drawer { display: block; }
+
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .drawer-desc {
+      font-size: 12px;
+      color: #b7c3cc;
+      margin: 0;
+      max-width: 740px;
+    }
+
+    .commits-sublist {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .commit-chip {
+      border: 1px solid #222d38;
+      border-radius: 8px;
+      background: #0f151d;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .commit-chip-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font: 9px var(--mono);
+    }
+
+    .hash-pill {
+      color: var(--teal);
+      background: #0d1a1b;
+      border: 1px solid #28423f;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .repo-pill { color: var(--gold); }
+    .commit-chip-msg { font-size: 11px; color: var(--ink); line-height: 1.4; }
+    .commit-chip-author { font: 9px var(--mono); color: var(--muted); }
+
+    .gantt-foot {
+      padding: 11px 18px;
+      background: var(--panel);
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font: 10px var(--mono);
+      color: var(--muted);
+    }
+
+    /* VISTA ACTIVIDADES */
+    .activity-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 14px;
+    }
+
+    .activity-card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--panel);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .activity-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font: 10px var(--mono);
+    }
+
+    .activity-card h3 { margin: 0; font-size: 15px; }
+    .activity-card p { margin: 0; font-size: 12px; color: var(--muted); }
+
+    /* VISTA EQUIPO */
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .member-card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: linear-gradient(145deg, #141b23, #10151b);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .member-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .photo-slot {
+      width: 66px;
+      height: 66px;
+      border-radius: 14px;
+      border: 1px dashed #4a6b65;
+      background: #0c1218;
+      position: relative;
+      overflow: hidden;
+      flex: none;
+      display: grid;
+      place-items: center;
+    }
+
+    .photo-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--teal);
+      font: 10px var(--mono);
+    }
+
+    .member-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .member-photo[src]:not([src=""]) { display: block; }
+
+    .member-id h3 { margin: 0; font-size: 16px; font-weight: 700; }
+    .member-role { font: 11px var(--mono); color: var(--teal); display: block; margin-top: 2px; }
+    .member-desc { margin: 0; font-size: 12px; color: #b0bbc4; line-height: 1.6; }
+
+    .member-stats {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--line-soft);
+      display: flex;
+      justify-content: space-between;
+      font: 10px var(--mono);
+      color: var(--muted);
+    }
+
+    .member-stats strong { color: var(--gold); }
+
+    /* VISTA HISTORIAL GITHUB */
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th {
+      text-align: left;
+      padding: 10px 14px;
+      font: 9px var(--mono);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+      background: #0e141b;
+      border-bottom: 1px solid var(--line);
+    }
+    td {
+      padding: 10px 14px;
+      border-bottom: 1px solid #1c242e;
+      color: #c6cfd6;
+    }
+    tr:hover td { background: #141c25; }
+
+    /* VISTA REPORTES (CLONADA DE image_ecfb80.jpg) */
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .phase-chart-panel { grid-column: 1 / -1; }
+
+    .donut-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      padding: 12px 0;
+      flex-wrap: wrap;
+    }
+
+    .donut-ring {
+      width: 148px;
+      height: 148px;
+      border-radius: 50%;
+      background: conic-gradient(var(--teal) 0% 70%, var(--gold) 70% 90%, #475569 90% 100%);
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+
+    .donut-hole {
+      width: 106px;
+      height: 106px;
+      border-radius: 50%;
+      background: var(--panel);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .donut-hole strong { font-size: 26px; font-weight: 800; line-height: 1; }
+    .donut-hole span { font: 10px var(--mono); color: var(--muted); margin-top: 3px; }
+
+    .donut-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 12px;
+    }
+
+    .donut-legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .bar-chart {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 6px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 125px 1fr 34px;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+    }
+
+    .bar-track {
+      height: 9px;
+      border-radius: 999px;
+      background: #1a222d;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .month-bars {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      height: 165px;
+      padding: 18px 12px 6px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .month-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 64px;
+    }
+
+    .month-col strong { font: 11px var(--mono); color: var(--ink); }
+
+    .month-pillar {
+      width: 26px;
+      border-radius: 7px 7px 0 0;
+      background: linear-gradient(180deg, var(--teal), #245c53);
+    }
+
+    .month-col span { font: 10px var(--mono); color: var(--muted); }
+
+    .chart-note {
+      margin: 12px 0 0;
+      font: 10px var(--mono);
+      color: var(--muted);
+    }
+
+    /* FOOTER */
+    .app-footer {
+      margin-top: auto;
+      border-top: 1px solid var(--line);
+      padding: 18px 28px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font: 10px var(--mono);
+      color: var(--muted);
+    }
+
+    /* MODAL */
+    dialog {
+      background: #10171d;
+      color: var(--ink);
+      border: 1px solid #3a4b49;
+      border-radius: 16px;
+      padding: 0;
+      max-width: 640px;
+      width: calc(100% - 32px);
+      box-shadow: 0 26px 90px #000b;
+    }
+
+    dialog::backdrop {
+      background: #05090ddd;
+      backdrop-filter: blur(5px);
+    }
+
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 12px;
+    }
+
+    .modal-head h3 { margin: 4px 0 0; font-size: 18px; }
+
+    .modal-body {
+      padding: 18px 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 75vh;
+      overflow-y: auto;
+    }
+
+    .modal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .modal-item {
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 10px 12px;
+      background: #0c1117;
+    }
+
+    .modal-item small {
+      display: block;
+      font: 9px var(--mono);
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 1024px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar {
+        position: fixed;
+        left: -280px;
+        width: 260px;
+        transition: left .25s ease;
+      }
+      .sidebar.open { left: 0; }
+      .mobile-menu { display: inline-flex; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .overview-grid, .overview-bottom, .report-grid, .team-grid { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      .sidebar, .topbar, .controls-bar { display: none !important; }
+      .app-shell { display: block; }
+      .page-view { display: block !important; padding: 10px 0; }
+      body { background: #fff; color: #161a1d; color-scheme: light; }
+      .panel, .gantt-shell, .member-card, .kpi-card { background: #fff; color: #161a1d; border-color: #aeb6ba; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- PANEL LATERAL IZQUIERDO (SIDEBAR) -->
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#overview" data-nav="overview">
+        <span class="brand-mark">
+          <img src="/assets/dimatrek_logo_oscuro.png" alt="Logo Dimatrek">
+        </span>
+        <span class="brand-text">
+          <b>LUMEN <em>PSX</em></b>
+          <small>PROJECT CONTROL</small>
+        </span>
+      </a>
+
+      <div class="side-label">ESPACIO DE TRABAJO</div>
+      <nav class="side-nav" aria-label="Navegación principal">
+        <button class="nav-link active" data-view="overview" type="button">
+          <svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+          Resumen
+        </button>
+        <button class="nav-link" data-view="gantt" type="button">
+          <svg viewBox="0 0 24 24"><path d="M4 5h6v3H4zm0 6h11v3H4zm0 6h15v3H4zM13 5h7v3h-7z"/></svg>
+          Cronograma Gantt
+        </button>
+        <button class="nav-link" data-view="activities" type="button">
+          <svg viewBox="0 0 24 24"><path d="M8 5h12M8 12h12M8 19h12M4 5h.01M4 12h.01M4 19h.01"/></svg>
+          Actividades
+        </button>
+        <button class="nav-link" data-view="team" type="button">
+          <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1zm13-9a3 3 0 1 0-1-5.8M18 14a4 4 0 0 1 3 4v2"/></svg>
+          Equipo
+        </button>
+        <button class="nav-link" data-view="github" type="button">
+          <svg viewBox="0 0 24 24"><path d="M9 19c-4 1.3-4-2-6-2m12 4v-3.9a3.4 3.4 0 0 0-.9-2.7c3-.3 6.1-1.5 6.1-6.7A5.2 5.2 0 0 0 18.8 6 4.8 4.8 0 0 0 18.7 2S17.5 1.7 15 3.4a13.3 13.3 0 0 0-7 0C5.5 1.7 4.3 2 4.3 2A4.8 4.8 0 0 0 4.2 6 5.2 5.2 0 0 0 2.8 9.7c0 5.2 3.1 6.4 6.1 6.7A3.4 3.4 0 0 0 8 19v2"/></svg>
+          Historial de GitHub
+        </button>
+        <button class="nav-link" data-view="reports" type="button">
+          <svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h17M8 15l3-4 3 2 5-7"/><circle cx="8" cy="15" r="1"/><circle cx="11" cy="11" r="1"/><circle cx="14" cy="13" r="1"/><circle cx="19" cy="6" r="1"/></svg>
+          Reportes
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="orbit-card" data-open-view="gantt">
+          <span class="orbit-dot"></span>
+          <div>
+            <b>Misión en curso</b>
+            <small>Unidad M-4 · Fase QA</small>
+          </div>
+          <span class="orbit-arrow">↗</span>
+        </div>
+
+        <div class="sidebar-user">
+          <span class="sidebar-avatar">
+            EM
+            <img src="/assets/Integrantes/mati.png" alt="Erick Matias">
+          </span>
+          <div>
+            <b>Erick Matias</b>
+            <small>Project Manager</small>
+          </div>
+          <span class="more">•••</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ÁREA PRINCIPAL -->
+    <div class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu" id="mobileMenu" type="button" aria-label="Abrir menú">☰</button>
+          <div class="breadcrumb">LUMEN <span>/</span> <b id="breadcrumbCurrent">Resumen</b></div>
+        </div>
+        <div class="top-actions">
+          <span class="sync-indicator"><i></i> 65 commits verificados</span>
+          <a class="btn" href="../../README.md">↗ README</a>
+          <button class="btn primary" id="printBtn" type="button">Imprimir / PDF</button>
+        </div>
+      </header>
+
+      <!-- VISTA 1: RESUMEN -->
+      <section class="page-view active" id="view-overview">
+        <div class="page-heading">
+          <div>
+            <div class="eyebrow">✦ DIMATREK SERVICES · PROJECT CONTROL</div>
+            <h1>LUMEN: Ciudad Olvidada <span>✦</span></h1>
+            <p class="muted">Seguimiento integral del videojuego Unity 6, API REST, Terminal Codex PWA y App Móvil.</p>
+          </div>
+          <div class="heading-actions">
+            <span class="period-pill">◷ 11 oct — 12 dic, 2026</span>
+            <span class="status-pill"><i></i> En fase de cierre QA</span>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <small>Avance global estimado</small>
+            <strong>82%</strong>
+            <span>7 fases al 100% · 3 activas</span>
+          </div>
+          <div class="kpi-card">
+            <small>Commits totales</small>
+            <strong>65</strong>
+            <span>54 Docs/UI · 11 Unity 6</span>
+          </div>
+          <div class="kpi-card gold">
+            <small>Ventana del proyecto</small>
+            <strong>63 días</strong>
+            <span>4 Sprints ejecutados</span>
+          </div>
+          <div class="kpi-card">
+            <small>Equipo Dimatrek</small>
+            <strong>4 devs</strong>
+            <span>100% participación activa</span>
+          </div>
+        </div>
+
+        <div class="overview-grid">
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <div class="eyebrow">PLAN DEL PROYECTO</div>
+                <h2>Cronograma <span>Gantt</span></h2>
+              </div>
+              <button class="btn" data-open-view="gantt" type="button">Abrir Gantt completo ↗</button>
+            </div>
+            <div class="mini-gantt-list" id="miniGantt"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <div class="eyebrow">ACTIVIDAD REAL</div>
+                <h2>Últimos commits</h2>
+              </div>
+              <button class="btn" data-open-view="github" type="button">Ver historial ↗</button>
+            </div>
+            <div class="recent-commits-list" id="recentCommits"></div>
+          </article>
+        </div>
+
+        <div class="overview-bottom">
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <div class="eyebrow">ESTUDIO DIMATREK</div>
+                <h2>El equipo</h2>
+              </div>
+              <button class="btn" data-open-view="team" type="button">Ver colaboradores ↗</button>
+            </div>
+            <div class="team-strip" id="teamStrip"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <div class="eyebrow">ECOSISTEMA DOCUMENTADO</div>
+                <h2>Arquitectura y entregables</h2>
+              </div>
+            </div>
+            <p class="muted">Los repositorios actuales contienen el Business Model Canvas, diagramas de roles, secuencia, matriz RACI, wireframes y el build jugable en Unity 6.</p>
+            <div class="evidence-links">
+              <a href="https://devfntxy.github.io/Lumen/models/canvas/proyecto_lumen_business_model_canvas.html" target="_blank" rel="noreferrer">Canvas ↗</a>
+              <a href="https://devfntxy.github.io/Lumen/models/RACI/Diagrama-raci.html" target="_blank" rel="noreferrer">Matriz RACI ↗</a>
+              <a href="https://devfntxy.github.io/Lumen/Interfaces/wireframes/index.html" target="_blank" rel="noreferrer">Wireframes ↗</a>
+              <a href="https://devfntxy.github.io/Lumen/models/workflow/lumen_workflow.html" target="_blank" rel="noreferrer">Workflow ↗</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- VISTA 2: CRONOGRAMA GANTT -->
+      <section class="page-view" id="view-gantt">
+        <div class="page-heading">
+          <div>
+            <div class="eyebrow">PLANIFICACIÓN Y TRAZABILIDAD</div>
+            <h1>Cronograma Gantt</h1>
+            <p class="muted">Fases generales con sus commits reales agrupados. Haz clic en cualquier fila para desplegarlos.</p>
+          </div>
+          <div class="heading-actions">
+            <span class="period-pill">11 oct — 12 dic, 2026</span>
+          </div>
+        </div>
+
+        <div class="controls-bar">
+          <div class="control-group">
+            <label for="ownerFilter">Responsable</label>
+            <select id="ownerFilter">
+              <option value="all">Todo el equipo (4)</option>
+              <option value="Erick Matias">Erick Matias</option>
+              <option value="Derek Sesni">Derek Sesni</option>
+              <option value="Diego Rivera">Diego Rivera</option>
+              <option value="José García">José García</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="statusFilter">Estado</label>
+            <select id="statusFilter">
+              <option value="all">Todos los estados</option>
+              <option value="done">Completado (100%)</option>
+              <option value="progress">En desarrollo</option>
+              <option value="pending">Pendiente</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label>Escala temporal</label>
+            <div class="segmented" id="zoomControls" role="group">
+              <button type="button" data-zoom="day">Día</button>
+              <button type="button" class="selected" data-zoom="week">Semana</button>
+              <button type="button" data-zoom="month">Mes</button>
+            </div>
+          </div>
+
+          <div class="controls-right">
+            <button class="btn" id="expandAllBtn" type="button">Desplegar commits</button>
+            <button class="btn" id="resetBtn" type="button">Restablecer</button>
+          </div>
+        </div>
+
+        <div class="gantt-shell">
+          <div class="gantt-toolbar">
+            <div class="gantt-title-group">
+              <h3>Ruta del proyecto</h3>
+              <span>11 oct — 12 dic 2026</span>
+            </div>
+            <div class="gantt-legend">
+              <span><i class="dot dot-plan"></i> Planificado</span>
+              <span><i class="dot dot-done"></i> Completado</span>
+              <span><i class="dot dot-prog"></i> En desarrollo</span>
+              <span><i class="dot dot-pend"></i> Pendiente</span>
+            </div>
+          </div>
+
+          <div class="gantt-scroll">
+            <div class="gantt-table" id="ganttTable"></div>
+          </div>
+
+          <div class="gantt-foot">
+            <span id="ganttCounter">10 de 10 fases visibles</span>
+            <span>Haz clic en una actividad para ver sus commits agregados</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA 3: ACTIVIDADES -->
+      <section class="page-view" id="view-activities">
+        <div class="page-heading">
+          <div>
+            <div class="eyebrow">DESGLOSE DE FASES</div>
+            <h1>Actividades</h1>
+            <p class="muted">Ventanas de trabajo, responsables y commits vinculados por módulo.</p>
+          </div>
+          <div class="heading-actions">
+            <div class="control-group">
+              <input id="activitySearch" type="search" placeholder="Buscar fase o commit…">
+            </div>
+          </div>
+        </div>
+        <div class="activity-cards" id="activityCards"></div>
+      </section>
+
+      <!-- VISTA 4: EQUIPO -->
+      <section class="page-view" id="view-team">
+        <div class="page-heading">
+          <div>
+            <div class="eyebrow">ESTUDIO DIMATREK SERVICES</div>
+            <h1>Equipo</h1>
+            <p class="muted">Cuatro integrantes desarrollando el universo de LUMEN.</p>
+          </div>
+          <span class="period-pill">4 integrantes</span>
+        </div>
+
+        <div class="team-grid">
+          <article class="member-card">
+            <div class="member-header">
+              <div class="photo-slot">
+                <div class="photo-placeholder"><span>FOTO</span></div>
+                <img class="member-photo" src="/assets/Integrantes/mati.png" alt="Fotografía de Erick Matias Granillo Mejia">
+              </div>
+              <div class="member-id">
+                <h3>Erick Matias</h3>
+                <span class="member-role">Project Manager · Audio</span>
+              </div>
+            </div>
+            <p class="member-desc">
+              Gestión del backlog, integración de Pull Requests (#1–#8), diagramas interactivos (RACI, Secuencia, Sketches) y diseño sonoro/mezcla en FMOD Studio.
+            </p>
+            <div class="member-stats">
+              <span>@EMATIAS230045</span>
+              <strong>26 commits</strong>
+            </div>
+          </article>
+
+          <article class="member-card">
+            <div class="member-header">
+              <div class="photo-slot">
+                <div class="photo-placeholder"><span>FOTO</span></div>
+                <img class="member-photo" src="/assets/Integrantes/sesni.png" alt="Fotografía de Derek Sesni">
+              </div>
+              <div class="member-id">
+                <h3>Derek Sesni</h3>
+                <span class="member-role">Lead Programmer · Game Design</span>
+              </div>
+            </div>
+            <p class="member-desc">
+              Arquitectura de sistemas en C#, modelo de roles y permisos, mecánicas base, integración de audio FMOD y contratos de sincronización con FastAPI y Terminal Codex.
+            </p>
+            <div class="member-stats">
+              <span>@DevFntxy</span>
+              <strong>14 commits</strong>
+            </div>
+          </article>
+
+          <article class="member-card">
+            <div class="member-header">
+              <div class="photo-slot">
+                <div class="photo-placeholder"><span>FOTO</span></div>
+                <img class="member-photo" src="/assets/Integrantes/diego.png" alt="Fotografía de Diego Rivera">
+              </div>
+              <div class="member-id">
+                <h3>Diego Rivera</h3>
+                <span class="member-role">Arte 2D/3D · Dev Unity 6</span>
+              </div>
+            </div>
+            <p class="member-desc">
+              Modelado low-poly PSX (M-4, M5, zona 'Avenida'), desarrollo del proyecto en Unity 6 (inventario, mapa interactivo, diálogos, minijuegos) y composición musical.
+            </p>
+            <div class="member-stats">
+              <span>@DiegoMiguel04</span>
+              <strong>16 commits</strong>
+            </div>
+          </article>
+
+          <article class="member-card">
+            <div class="member-header">
+              <div class="photo-slot">
+                <div class="photo-placeholder"><span>FOTO</span></div>
+                <img class="member-photo" src="/assets/Integrantes/ppyo.png" alt="Fotografía de José García">
+              </div>
+              <div class="member-id">
+                <h3>José García</h3>
+                <span class="member-role">Documentador · Tester QA</span>
+              </div>
+            </div>
+            <p class="member-desc">
+              Elaboración de guías técnicas, actualización del Business Model Canvas, estructuración de wireframes y ejecución de pruebas de calidad y control de riesgos.
+            </p>
+            <div class="member-stats">
+              <span>@ppyo1234</span>
+              <strong>9 commits</strong>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- VISTA 5: HISTORIAL DE GITHUB -->
+      <section class="page-view" id="view-github">
+        <div class="page-heading">
+          <div>
+            <div class="eyebrow">DATOS REALES · REPOSITORIOS LUMEN</div>
+            <h1>Historial de GitHub</h1>
+            <p class="muted">Commits consolidados de Lumen-Unity (11) y Lumen-Docs (54).</p>
+          </div>
+          <div class="heading-actions">
+            <div class="control-group">
+              <select id="repoFilter">
+                <option value="all">Todos los repositorios</option>
+                <option value="Lumen-Unity">Lumen-Unity (Juego)</option>
+                <option value="Lumen-Docs">Lumen-Docs (Arquitectura &amp; UI)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Hash</th>
+                  <th>Repositorio</th>
+                  <th>Fase vinculada</th>
+                  <th>Autor</th>
+                  <th>Mensaje</th>
+                </tr>
+              </thead>
+              <tbody id="githubRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA 6: REPORTES (CLONADA DE image_ecfb80.jpg) -->
+      <section class="page-view" id="view-reports">
+        <div class="page-heading">
+          <div>
+            <div class="eyebrow">LECTURA DEL PROYECTO</div>
+            <h1>Reportes</h1>
+            <p class="muted">Planificación estimada y actividad GitHub consultada, en contexto.</p>
+          </div>
+          <span class="period-pill">Actualizado 9 dic 2026</span>
+        </div>
+
+        <div class="report-grid">
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <div class="eyebrow">ESTADO PLANIFICADO</div>
+                <h2>Actividades por estado</h2>
+              </div>
+            </div>
+            <div class="donut-wrap">
+              <div class="donut-ring">
+                <div class="donut-hole">
+                  <strong>10</strong>
+                  <span>fases</span>
+                </div>
+              </div>
+              <div class="donut-legend">
+                <div class="donut-legend-row"><span><i class="dot dot-done"></i> Completado</span><b>6</b></div>
+                <div class="donut-legend-row"><span><i class="dot dot-prog"></i> En desarrollo</span><b>3</b></div>
+                <div class="donut-legend-row"><span><i class="dot dot-pend"></i> Pendiente / QA</span><b>1</b></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <div class="eyebrow">CARGA PLANIFICADA</div>
+                <h2>Actividades por integrante</h2>
+              </div>
+            </div>
+            <div class="bar-chart" id="ownerLoadChart"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <div class="eyebrow">DATOS REALES · GITHUB</div>
+                <h2>Commits por integrante</h2>
+              </div>
+            </div>
+            <div class="bar-chart" id="commitsMemberChart"></div>
+            <p class="chart-note">Suma verificada de ambos repositorios (65 commits totales).</p>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <div class="eyebrow">DATOS REALES · GITHUB</div>
+                <h2>Actividad por mes</h2>
+              </div>
+            </div>
+            <div class="month-bars">
+              <div class="month-col">
+                <strong>46</strong>
+                <div class="month-pillar" style="height: 112px;"></div>
+                <span>oct 26</span>
+              </div>
+              <div class="month-col">
+                <strong>17</strong>
+                <div class="month-pillar" style="height: 44px; background: linear-gradient(180deg, var(--gold), #6b5226);"></div>
+                <span>nov 26</span>
+              </div>
+              <div class="month-col">
+                <strong>2</strong>
+                <div class="month-pillar" style="height: 12px;"></div>
+                <span>dic 26</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel phase-chart-panel">
+            <div class="panel-heading">
+              <div>
+                <div class="eyebrow">ESTIMACIÓN ACTUAL</div>
+                <h2>Avance estimado por fase</h2>
+              </div>
+            </div>
+            <div class="bar-chart" id="phaseProgressChart"></div>
+          </article>
+        </div>
+      </section>
+
+      <footer class="app-footer">
+        <span>✦ DIMATREK SERVICES · LUMEN: CRÓNICAS DE UNA CIUDAD OLVIDADA</span>
+        <span>PANEL DE CONTROL Y GANTT · DATOS REALES GITHUB (OCT — DIC 2026)</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- MODAL DETALLE DE FASE -->
+  <dialog id="taskDialog" aria-labelledby="dlgTitle">
+    <div class="modal-head">
+      <div>
+        <div class="eyebrow" id="dlgCode">FASE</div>
+        <h3 id="dlgTitle">Título de fase</h3>
+      </div>
+      <button class="btn" id="dlgClose" type="button">Cerrar</button>
+    </div>
+    <div class="modal-body">
+      <p id="dlgDesc" style="margin:0;color:#c2ccd2;font-size:13px;"></p>
+      <div class="modal-grid">
+        <div class="modal-item"><small>Responsables</small><strong id="dlgOwner"></strong></div>
+        <div class="modal-item"><small>Ventana</small><strong id="dlgDates"></strong></div>
+        <div class="modal-item"><small>Estado</small><strong id="dlgStatus"></strong></div>
+        <div class="modal-item"><small>Progreso</small><strong id="dlgProgress"></strong></div>
+      </div>
+      <div>
+        <div class="eyebrow" style="margin-bottom:8px;">COMMITS AGREGADOS EN ESTA FASE</div>
+        <div style="display:flex;flex-direction:column;gap:6px;" id="dlgCommitsList"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    (() => {
+      const PROJECT_START = new Date('2026-10-11T00:00:00');
+      const PROJECT_END   = new Date('2026-12-12T23:59:59');
+      const TODAY_DATE    = new Date('2026-12-09T12:00:00');
+      const TOTAL_DAYS    = Math.ceil((PROJECT_END - PROJECT_START) / 86400000);
+
+      const TEAM = [
+        { name: 'Erick Matias', initials: 'EM', role: 'Project Manager · Audio', photo: '/assets/Integrantes/mati.png', commits: 26, color: 'var(--teal)' },
+        { name: 'Diego Rivera', initials: 'DR', role: 'Arte 2D/3D · Dev Unity 6', photo: '/assets/Integrantes/diego.png', commits: 16, color: 'var(--gold)' },
+        { name: 'Derek Sesni',  initials: 'DS', role: 'Lead Programmer · Game Design', photo: '/assets/Integrantes/sesni.png', commits: 14, color: '#7aa2f7' },
+        { name: 'José García',  initials: 'JG', role: 'Documentador · Tester QA', photo: '/assets/Integrantes/ppyo.png', commits: 9, color: '#bb9af7' }
+      ];
+
+      const TASKS = [
+        {
+          id: 'T-01',
+          title: 'Análisis del proyecto',
+          owners: [
+            { name: 'Derek Sesni', initials: 'DS', photo: '/assets/Integrantes/sesni.png' },
+            { name: 'Erick Matias', initials: 'EM', photo: '/assets/Integrantes/mati.png' },
+            { name: 'José García', initials: 'JG', photo: '/assets/Integrantes/ppyo.png' }
+          ],
+          ownersLabel: 'Derek, Erick, José',
+          start: '2026-10-11',
+          end: '2026-10-22',
+          status: 'done',
+          progress: 100,
+          dependsOn: [],
+          desc: 'Definición inicial de la problemática, alcance, Business Model Canvas, organigrama del estudio Dimatrek Services y roles de usuario.',
+          commits: [
+            { hash: '8ed3357', date: '2026-10-11', repo: 'Lumen-Unity', author: 'Diego Rivera', msg: 'Initial check-in (Inicio del proyecto Unity 6)' },
+            { hash: 'b3d5ed3', date: '2026-10-12', repo: 'Lumen-Docs',  author: 'Derek Sesni',  msg: 'Initial commit (Repositorio documentación)' },
+            { hash: 'a35820d', date: '2026-10-12', repo: 'Lumen-Docs',  author: 'Derek Sesni',  msg: 'Merge - Model Canvas Branch' },
+            { hash: 'ed0fc2d', date: '2026-10-13', repo: 'Lumen-Docs',  author: 'Derek Sesni',  msg: 'Merge - Model Roles' },
+            { hash: '42ae7f8', date: '2026-10-13', repo: 'Lumen-Docs',  author: 'Diego Rivera', msg: 'Organigrama de Dimatrek Services' },
+            { hash: '847555b', date: '2026-10-22', repo: 'Lumen-Docs',  author: 'José García',  msg: 'UPDATE: Modelo canvas actualizado' }
+          ]
+        },
+        {
+          id: 'T-02',
+          title: 'Diseño y prototipos UI/UX',
+          owners: [
+            { name: 'Erick Matias', initials: 'EM', photo: '/assets/Integrantes/mati.png' },
+            { name: 'José García', initials: 'JG', photo: '/assets/Integrantes/ppyo.png' }
+          ],
+          ownersLabel: 'Erick Matias, José García',
+          start: '2026-10-14',
+          end: '2026-11-14',
+          status: 'done',
+          progress: 100,
+          dependsOn: ['T-01'],
+          desc: 'Elaboración de mockups iniciales, diagrama de navegación de sketches, wireframes interactivos y pantallas del HUD retro PSX.',
+          commits: [
+            { hash: '80cf9f5', date: '2026-10-14', repo: 'Lumen-Docs', author: 'Erick Matias', msg: 'Merge pull request #1 from DevFntxy/docs-pantallasM-lumen' },
+            { hash: '12c1333', date: '2026-10-15', repo: 'Lumen-Docs', author: 'Erick Matias', msg: 'Merge pull request #2 from DevFntxy/docs-addmockups Aprobado' },
+            { hash: '51dcd60', date: '2026-10-26', repo: 'Lumen-Docs', author: 'Erick Matias', msg: 'sketches: add diagram' },
+            { hash: '8f5e39a', date: '2026-10-28', repo: 'Lumen-Docs', author: 'Erick Matias', msg: 'Merge pull request #4 from DevFntxy/sketches' },
+            { hash: '430abe3', date: '2026-11-14', repo: 'Lumen-Docs', author: 'José García',  msg: 'Ajuste de encarpetado y cambios en wireframes' },
+            { hash: '324f7dc', date: '2026-11-14', repo: 'Lumen-Docs', author: 'Erick Matias', msg: 'Merge pull request #8 from Ematias230045/wireframes' }
+          ]
+        },
+        {
+          id: 'T-03',
+          title: 'Arquitectura y gobernanza',
+          owners: [
+            { name: 'Derek Sesni', initials: 'DS', photo: '/assets/Integrantes/sesni.png' },
+            { name: 'Erick Matias', initials: 'EM', photo: '/assets/Integrantes/mati.png' }
+          ],
+          ownersLabel: 'Derek Sesni, Erick Matias',
+          start: '2026-10-14',
+          end: '2026-11-09',
+          status: 'done',
+          progress: 100,
+          dependsOn: ['T-01'],
+          desc: 'Diagramas de secuencia, arquitectura cliente-servidor (Unity + FastAPI + PWA + Flutter), matriz RACI de responsabilidades y workflow.',
+          commits: [
+            { hash: '271c27f', date: '2026-10-14', repo: 'Lumen-Docs', author: 'Erick Matias', msg: 'docs: add diagramas de secuencia' },
+            { hash: 'a280c1f', date: '2026-10-19', repo: 'Lumen-Docs', author: 'Erick Matias', msg: 'Merge pull request #3 from DevFntxy/fix-models' },
+            { hash: '05df6a7', date: '2026-10-20', repo: 'Lumen-Docs', author: 'Derek Sesni',  msg: 'fix-modules y ajuste de arquitectura' },
+            { hash: 'ad0b37f', date: '2026-10-30', repo: 'Lumen-Docs', author: 'Erick Matias', msg: 'Merge pull request #5 from EMatias230045/docs/fixdiagrams' },
+            { hash: '1d2431a', date: '2026-11-09', repo: 'Lumen-Docs', author: 'Erick Matias', msg: 'Merge pull request #7 from DevFntxy/raci-diagram' }
+          ]
+        },
+        {
+          id: 'T-04',
+          title: 'Videojuego 3D (Unity 6)',
+          owners: [
+            { name: 'Diego Rivera', initials: 'DR', photo: '/assets/Integrantes/diego.png' },
+            { name: 'Derek Sesni', initials: 'DS', photo: '/assets/Integrantes/sesni.png' }
+          ],
+          ownersLabel: 'Diego Rivera, Derek Sesni',
+          start: '2026-10-25',
+          end: '2026-11-15',
+          status: 'done',
+          progress: 100,
+          dependsOn: ['T-02'],
+          desc: 'Programación en C# dentro de Unity 6: transporte entre escenas, mapa interactivo, inventario, recolección de ítems, diálogos, minijuegos y menú principal.',
+          commits: [
+            { hash: '9c21d06', date: '2026-10-27', repo: 'Lumen-Unity', author: 'Diego Rivera', msg: 'Avances Transporte entre escenas' },
+            { hash: '4b17106', date: '2026-10-29', repo: 'Lumen-Unity', author: 'Diego Rivera', msg: 'Avances Mapa interactivo' },
+            { hash: '707ea43', date: '2026-10-31', repo: 'Lumen-Unity', author: 'Diego Rivera', msg: 'Sistema de inventario, menu principal, API y avances de la escena inicial' },
+            { hash: '7e2eead', date: '2026-11-01', repo: 'Lumen-Unity', author: 'Diego Rivera', msg: 'Actualizacion del sistema de recogida, tirar y gestionar items en el inventario' },
+            { hash: '22d6c09', date: '2026-11-05', repo: 'Lumen-Unity', author: 'Diego Rivera', msg: 'Avances y correcciones en el sistema de items y almacenamiento' },
+            { hash: 'a19f9ba', date: '2026-11-08', repo: 'Lumen-Unity', author: 'Diego Rivera', msg: 'Minijuegos y Dialogos' },
+            { hash: '719ddd2', date: '2026-11-08', repo: 'Lumen-Unity', author: 'Diego Rivera', msg: 'Menu Principal' },
+            { hash: '22c5107', date: '2026-11-14', repo: 'Lumen-Unity', author: 'Diego Rivera', msg: 'Menu principal, interfaz general y recursos' }
+          ]
+        },
+        {
+          id: 'T-05',
+          title: 'Arte 3D PSX y escenarios',
+          owners: [
+            { name: 'Diego Rivera', initials: 'DR', photo: '/assets/Integrantes/diego.png' }
+          ],
+          ownersLabel: 'Diego Rivera',
+          start: '2026-11-14',
+          end: '2026-11-30',
+          status: 'done',
+          progress: 100,
+          dependsOn: ['T-04'],
+          desc: 'Modelado low-poly en Blender, texturizado retro PlayStation, personaje M5, construcción de la zona "Avenida" y configuración del protagonista M-4.',
+          commits: [
+            { hash: 'add228a', date: '2026-11-18', repo: 'Lumen-Unity', author: 'Diego Rivera', msg: "Modelo de M5, Zona del mapa 'Avenida' y Configuracion del personaje actualizada" },
+            { hash: 'a7a5d62', date: '2026-11-30', repo: 'Lumen-Unity', author: 'Diego Rivera', msg: 'Avances generales de escenarios y assets' }
+          ]
+        },
+        {
+          id: 'T-06',
+          title: 'Desarrollo del backend (API REST)',
+          owners: [
+            { name: 'Derek Sesni', initials: 'DS', photo: '/assets/Integrantes/sesni.png' }
+          ],
+          ownersLabel: 'Derek Sesni',
+          start: '2026-11-01',
+          end: '2026-12-06',
+          status: 'progress',
+          progress: 80,
+          dependsOn: ['T-03'],
+          desc: 'Servicios HTTP en FastAPI / Node.js con validación de esquemas y contratos REST para recibir progreso desde Unity y servir datos al Codex.',
+          commits: [
+            { hash: '707ea43', date: '2026-10-31', repo: 'Lumen-Unity', author: 'Diego Rivera', msg: 'Conexión base API desde escena inicial de Unity' },
+            { hash: 'a8d6e76', date: '2026-10-28', repo: 'Lumen-Docs',  author: 'Erick Matias', msg: 'Documentación de contratos de arquitectura e integración' }
+          ]
+        },
+        {
+          id: 'T-07',
+          title: 'Aplicación web (Terminal Codex PWA)',
+          owners: [
+            { name: 'Derek Sesni', initials: 'DS', photo: '/assets/Integrantes/sesni.png' },
+            { name: 'Erick Matias', initials: 'EM', photo: '/assets/Integrantes/mati.png' }
+          ],
+          ownersLabel: 'Derek Sesni, Erick Matias',
+          start: '2026-11-10',
+          end: '2026-12-08',
+          status: 'progress',
+          progress: 70,
+          dependsOn: ['T-02', 'T-06'],
+          desc: 'Aplicación web progresiva en React para consultar registros narrativos desbloqueados, fichas de enemigos/personajes y estadísticas de partida.',
+          commits: [
+            { hash: 'be346ca', date: '2026-11-14', repo: 'Lumen-Docs', author: 'Erick Matias', msg: 'Add Wireframes section to README (Vistas Terminal Codex)' },
+            { hash: 'fb42e42', date: '2026-12-03', repo: 'Lumen-Docs', author: 'Erick Matias', msg: 'Actualización de especificaciones PWA Terminal Codex en README' }
+          ]
+        },
+        {
+          id: 'T-08',
+          title: 'Aplicación móvil (Flutter)',
+          owners: [
+            { name: 'Derek Sesni', initials: 'DS', photo: '/assets/Integrantes/sesni.png' },
+            { name: 'José García', initials: 'JG', photo: '/assets/Integrantes/ppyo.png' }
+          ],
+          ownersLabel: 'Derek Sesni, José García',
+          start: '2026-11-15',
+          end: '2026-12-08',
+          status: 'progress',
+          progress: 65,
+          dependsOn: ['T-02', 'T-06'],
+          desc: 'Cliente portátil desarrollado en Flutter y Dart sincronizado con la API REST para seguimiento remoto del Codex y avances de exploración.',
+          commits: [
+            { hash: '324f7dc', date: '2026-11-14', repo: 'Lumen-Docs', author: 'Erick Matias', msg: 'Merge pull request #8 (Pantallas móviles en Wireframes)' },
+            { hash: '3d968b5', date: '2026-12-03', repo: 'Lumen-Docs', author: 'Erick Matias', msg: 'Sincronización de arquitectura Flutter/Dart en README' }
+          ]
+        },
+        {
+          id: 'T-09',
+          title: 'Integración, audio y pruebas QA',
+          owners: [
+            { name: 'José García', initials: 'JG', photo: '/assets/Integrantes/ppyo.png' },
+            { name: 'Erick Matias', initials: 'EM', photo: '/assets/Integrantes/mati.png' },
+            { name: 'Diego Rivera', initials: 'DR', photo: '/assets/Integrantes/diego.png' }
+          ],
+          ownersLabel: 'José, Erick, Diego',
+          start: '2026-12-01',
+          end: '2026-12-12',
+          status: 'pending',
+          progress: 40,
+          dependsOn: ['T-05', 'T-07', 'T-08'],
+          desc: 'Mezcla sonora adaptativa en FMOD Studio, verificación de rendimiento a 60 FPS en Windows 10/11, pruebas de guardado y validación integral.',
+          commits: [
+            { hash: 'a7a5d62', date: '2026-11-30', repo: 'Lumen-Unity', author: 'Diego Rivera', msg: 'Cierre de build jugable previo a fase de QA' }
+          ]
+        },
+        {
+          id: 'T-10',
+          title: 'Documentación técnica',
+          owners: [
+            { name: 'Erick Matias', initials: 'EM', photo: '/assets/Integrantes/mati.png' },
+            { name: 'José García', initials: 'JG', photo: '/assets/Integrantes/ppyo.png' },
+            { name: 'Diego Rivera', initials: 'DR', photo: '/assets/Integrantes/diego.png' }
+          ],
+          ownersLabel: 'Erick, José, Diego',
+          start: '2026-10-12',
+          end: '2026-12-05',
+          status: 'done',
+          progress: 100,
+          dependsOn: [],
+          desc: 'Documentación continua del proyecto: README maestro, especificación de requerimientos (RF/RNF), historias de usuario, reglas de negocio y manuales.',
+          commits: [
+            { hash: '4c73ab6', date: '2026-10-12', repo: 'Lumen-Docs', author: 'Derek Sesni',  msg: 'Documentation base' },
+            { hash: '6db6788', date: '2026-10-14', repo: 'Lumen-Docs', author: 'Diego Rivera', msg: 'README e índice navegable' },
+            { hash: '9b338c7', date: '2026-10-21', repo: 'Lumen-Docs', author: 'José García',  msg: 'Subida de carpeta Manual técnico' },
+            { hash: '41f76b9', date: '2026-10-30', repo: 'Lumen-Docs', author: 'Erick Matias', msg: 'Merge pull request #6 from EMatias230045/hotfix-readmemain' },
+            { hash: 'fb42e42', date: '2026-12-03', repo: 'Lumen-Docs', author: 'Erick Matias', msg: 'fixs readme (Consolidación final)' }
+          ]
+        }
+      ];
+
+      const VIEW_TITLES = {
+        overview: 'Resumen',
+        gantt: 'Cronograma Gantt',
+        activities: 'Actividades',
+        team: 'Equipo',
+        github: 'Historial de GitHub',
+        reports: 'Reportes'
+      };
+
+      const sidebar = document.getElementById('sidebar');
+      const breadcrumbCurrent = document.getElementById('breadcrumbCurrent');
+
+      function switchView(viewName) {
+        if (!VIEW_TITLES[viewName]) return;
+        document.querySelectorAll('.nav-link').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.view === viewName);
+        });
+        document.querySelectorAll('.page-view').forEach(sec => {
+          sec.classList.toggle('active', sec.id === `view-${viewName}`);
+        });
+        breadcrumbCurrent.textContent = VIEW_TITLES[viewName];
+        sidebar.classList.remove('open');
+        if (viewName === 'gantt') {
+          requestAnimationFrame(() => renderGantt());
+        }
+      }
+
+      document.querySelectorAll('[data-view]').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.dataset.view));
+      });
+
+      document.querySelectorAll('[data-open-view]').forEach(el => {
+        el.addEventListener('click', () => switchView(el.dataset.openView));
+      });
+
+      document.getElementById('mobileMenu').addEventListener('click', () => {
+        sidebar.classList.toggle('open');
+      });
+
+      // Helper fechas
+      function dayOffset(dateStr) {
+        const d = new Date(dateStr + 'T00:00:00');
+        return Math.max(0, Math.min(TOTAL_DAYS, (d - PROJECT_START) / 86400000));
+      }
+
+      function formatShortDate(dateStr) {
+        const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+        const [y, m, d] = dateStr.split('-');
+        return `${parseInt(d, 10)} ${months[parseInt(m, 10) - 1]}`;
+      }
+
+      function statusLabel(st) {
+        if (st === 'done') return 'Completado';
+        if (st === 'progress') return 'En desarrollo';
+        return 'Pendiente';
+      }
+
+      // Render Resumen
+      function renderOverview() {
+        document.getElementById('miniGantt').innerHTML = TASKS.slice(0, 6).map(t => {
+          const color = t.status === 'done' ? 'var(--teal)' : (t.status === 'progress' ? 'var(--gold)' : '#64748b');
+          return `
+            <div class="mini-gantt-row">
+              <span class="mini-gantt-name">${t.title}</span>
+              <div class="mini-track"><div class="mini-fill" style="width:${t.progress}%;background:${color}"></div></div>
+              <span style="font:10px var(--mono);color:var(--muted);text-align:right">${t.progress}%</span>
+            </div>
+          `;
+        }).join('');
+
+        const allCommits = [];
+        TASKS.forEach(t => t.commits.forEach(c => allCommits.push({ ...c, phase: t.title })));
+        const uniqueMap = new Map();
+        allCommits.forEach(c => uniqueMap.set(c.hash + c.msg, c));
+        const recent = Array.from(uniqueMap.values()).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
+
+        document.getElementById('recentCommits').innerHTML = recent.map(c => `
+          <div class="recent-commit-item">
+            <div class="recent-commit-top">
+              <span style="color:var(--teal)">${c.hash} · ${c.repo}</span>
+              <span>${c.date}</span>
+            </div>
+            <div class="recent-commit-msg">${c.msg}</div>
+          </div>
+        `).join('');
+
+        document.getElementById('teamStrip').innerHTML = TEAM.map(m => `
+          <div class="strip-member">
+            <span class="sidebar-avatar">${m.initials}<img src="${m.photo}" alt="${m.name}"></span>
+            <div>
+              <b>${m.name}</b>
+              <small>${m.commits} commits</small>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Render Gantt
+      let currentZoom = 'week';
+      const expandedIds = new Set();
+      const ganttTable   = document.getElementById('ganttTable');
+      const ownerFilter  = document.getElementById('ownerFilter');
+      const statusFilter = document.getElementById('statusFilter');
+      const ganttCounter = document.getElementById('ganttCounter');
+
+      function buildTimelineColumns(zoom) {
+        if (zoom === 'month') {
+          return [
+            { label: 'OCTUBRE 2026', span: 21, highlight: true },
+            { label: 'NOVIEMBRE 2026', span: 30, highlight: false },
+            { label: 'DICIEMBRE 2026', span: 12, highlight: true }
+          ];
+        }
+        if (zoom === 'week') {
+          return [
+            { label: '11 oct', span: 7, highlight: true },
+            { label: '18 oct', span: 7, highlight: false },
+            { label: '25 oct', span: 7, highlight: false },
+            { label: '1 nov',  span: 7, highlight: true },
+            { label: '8 nov',  span: 7, highlight: false },
+            { label: '15 nov', span: 7, highlight: false },
+            { label: '22 nov', span: 7, highlight: true },
+            { label: '29 nov', span: 7, highlight: false },
+            { label: '6 dic',  span: 7, highlight: true }
+          ];
+        }
+        const cols = [];
+        for (let i = 0; i < TOTAL_DAYS; i += 2) {
+          const d = new Date(PROJECT_START.getTime() + i * 86400000);
+          const dayNum = String(d.getDate()).padStart(2, '0');
+          const mon = d.getMonth() === 9 ? 'O' : (d.getMonth() === 10 ? 'N' : 'D');
+          cols.push({ label: `${dayNum}${mon}`, span: 2, highlight: d.getDay() === 1 });
+        }
+        return cols;
+      }
+
+      function renderGantt() {
+        const ownerVal  = ownerFilter.value;
+        const statusVal = statusFilter.value;
+
+        const filtered = TASKS.filter(t => {
+          const matchOwner  = ownerVal === 'all' || t.owners.some(o => o.name === ownerVal);
+          const matchStatus = statusVal === 'all' || t.status === statusVal;
+          return matchOwner && matchStatus;
+        });
+
+        ganttCounter.textContent = `${filtered.length} de ${TASKS.length} fases visibles`;
+
+        const cols = buildTimelineColumns(currentZoom);
+        const gridTemplate = cols.map(c => `${c.span}fr`).join(' ');
+        const todayPct = Math.min(100, Math.max(0, ((TODAY_DATE - PROJECT_START) / (PROJECT_END - PROJECT_START)) * 100));
+
+        let html = `
+          <div class="gantt-header-row">
+            <div class="gantt-task-col-head">FASE / RESPONSABLE</div>
+            <div class="gantt-timeline-head" style="grid-template-columns: ${gridTemplate}">
+              ${cols.map(c => `<div class="time-cell ${c.highlight ? 'month-start' : ''}">${c.label}</div>`).join('')}
+            </div>
+          </div>
+          <svg class="deps-layer" id="depsSvg" preserveAspectRatio="none"></svg>
+        `;
+
+        filtered.forEach((task, idx) => {
+          const startDay = dayOffset(task.start);
+          const endDay   = dayOffset(task.end) + 1;
+          const leftPct  = (startDay / TOTAL_DAYS) * 100;
+          const widthPct = Math.max(4, ((endDay - startDay) / TOTAL_DAYS) * 100);
+          const isExp    = expandedIds.has(task.id);
+
+          const fillCls = task.status === 'done' ? 'fill-done' : (task.status === 'progress' ? 'fill-prog' : 'fill-pend');
+          const pctOutside = widthPct < 11 ? 'pct-outside' : '';
+
+          const avatarsHtml = task.owners.map(o => `
+            <span class="mini-avatar" title="${o.name}">
+              ${o.initials}
+              <img src="${o.photo}" alt="${o.name}">
+            </span>
+          `).join('');
+
+          const commitsCardsHtml = task.commits.map(c => `
+            <div class="commit-chip">
+              <div class="commit-chip-top">
+                <span class="hash-pill">${c.hash}</span>
+                <span class="repo-pill">${c.repo}</span>
+                <span style="color:var(--muted)">${c.date}</span>
+              </div>
+              <div class="commit-chip-msg">${c.msg}</div>
+              <div class="commit-chip-author">Autor: ${c.author}</div>
+            </div>
+          `).join('');
+
+          html += `
+            <div class="gantt-row-wrapper ${isExp ? 'expanded' : ''}" data-task-id="${task.id}">
+              <div class="gantt-row-main" role="button" tabindex="0" aria-expanded="${isExp}">
+                <div class="gantt-task-info">
+                  <div class="task-title-line">
+                    <span class="task-title">${task.title}</span>
+                    <span class="commits-pill-btn">${task.commits.length} commits ${isExp ? '▴' : '▾'}</span>
+                  </div>
+                  <div class="task-owners-line">
+                    <div class="mini-avatars">${avatarsHtml}</div>
+                    <span class="owners-names">${task.ownersLabel}</span>
+                  </div>
+                </div>
+                <div class="gantt-track-area" style="background-size: ${100 / cols.length}% 100%">
+                  <div class="today-line" style="left: ${todayPct}%">
+                    ${idx === 0 ? '<span class="today-tag">HOY 9 dic</span>' : ''}
+                  </div>
+                  <div class="plan-track" data-bar-id="${task.id}" style="left: ${leftPct}%; width: ${widthPct}%">
+                    <div class="progress-fill ${fillCls}" style="width: ${task.progress}%"></div>
+                    <span class="pct-label ${pctOutside}">${task.progress}%</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="commits-drawer">
+                <div class="drawer-head">
+                  <p class="drawer-desc">${task.desc}</p>
+                  <div style="display:flex;gap:8px;align-items:center;">
+                    <span class="eyebrow">${formatShortDate(task.start)} → ${formatShortDate(task.end)}</span>
+                    <button type="button" class="btn open-modal-btn" data-modal-id="${task.id}">Ver ficha completa ↗</button>
+                  </div>
+                </div>
+                <div class="commits-sublist">${commitsCardsHtml}</div>
+              </div>
+            </div>
+          `;
+        });
+
+        ganttTable.innerHTML = html;
+        requestAnimationFrame(() => drawDependencyLines(filtered));
+      }
+
+      function drawDependencyLines(visibleTasks) {
+        const svg = document.getElementById('depsSvg');
+        if (!svg) return;
+        const svgRect = svg.getBoundingClientRect();
+        if (!svgRect.width || !svgRect.height) return;
+
+        svg.setAttribute('viewBox', `0 0 ${svgRect.width} ${svgRect.height}`);
+        let paths = `
+          <defs>
+            <marker id="depArrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+              <path d="M0,0 L6,3 L0,6 Z" fill="#8ce5d288" />
+            </marker>
+          </defs>
+        `;
+
+        visibleTasks.forEach(task => {
+          if (!task.dependsOn || !task.dependsOn.length) return;
+          const targetBar = ganttTable.querySelector(`[data-bar-id="${task.id}"]`);
+          if (!targetBar) return;
+          const tRect = targetBar.getBoundingClientRect();
+
+          task.dependsOn.forEach(parentId => {
+            const sourceBar = ganttTable.querySelector(`[data-bar-id="${parentId}"]`);
+            if (!sourceBar) return;
+            const sRect = sourceBar.getBoundingClientRect();
+
+            const x1 = sRect.right - svgRect.left;
+            const y1 = (sRect.top + sRect.height / 2) - svgRect.top;
+            const x2 = tRect.left - svgRect.left;
+            const y2 = (tRect.top + tRect.height / 2) - svgRect.top;
+            const midX = x1 + Math.max(14, (x2 - x1) * 0.45);
+
+            const d = x2 >= x1
+              ? `M ${x1} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${x2} ${y2}`
+              : `M ${x1} ${y1} L ${x1 + 12} ${y1} L ${x1 + 12} ${(y1 + y2) / 2} L ${x2 - 12} ${(y1 + y2) / 2} L ${x2 - 12} ${y2} L ${x2} ${y2}`;
+
+            paths += `<path d="${d}" fill="none" stroke="#8ce5d266" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#depArrow)" />`;
+          });
+        });
+
+        svg.innerHTML = paths;
+      }
+
+      // Modal
+      const dialog   = document.getElementById('taskDialog');
+      const dlgClose = document.getElementById('dlgClose');
+
+      function openTaskModal(taskId) {
+        const task = TASKS.find(t => t.id === taskId);
+        if (!task) return;
+        document.getElementById('dlgCode').textContent     = `${task.id} · RUTA DEL PROYECTO LUMEN`;
+        document.getElementById('dlgTitle').textContent    = task.title;
+        document.getElementById('dlgDesc').textContent     = task.desc;
+        document.getElementById('dlgOwner').textContent    = task.ownersLabel;
+        document.getElementById('dlgDates').textContent    = `${formatShortDate(task.start)} — ${formatShortDate(task.end)} 2026`;
+        document.getElementById('dlgStatus').textContent   = statusLabel(task.status);
+        document.getElementById('dlgProgress').textContent = `${task.progress}% completado`;
+
+        document.getElementById('dlgCommitsList').innerHTML = task.commits.map(c => `
+          <div class="commit-chip">
+            <div class="commit-chip-top">
+              <span class="hash-pill">${c.hash}</span>
+              <span class="repo-pill">${c.repo}</span>
+              <span style="color:var(--muted)">${c.date} · ${c.author}</span>
+            </div>
+            <div class="commit-chip-msg">${c.msg}</div>
+          </div>
+        `).join('');
+
+        dialog.showModal();
+      }
+
+      ganttTable.addEventListener('click', e => {
+        const modalBtn = e.target.closest('.open-modal-btn');
+        if (modalBtn) {
+          e.stopPropagation();
+          openTaskModal(modalBtn.dataset.modalId);
+          return;
+        }
+        const rowMain = e.target.closest('.gantt-row-main');
+        if (rowMain) {
+          const id = rowMain.closest('.gantt-row-wrapper').dataset.taskId;
+          if (expandedIds.has(id)) expandedIds.delete(id);
+          else expandedIds.add(id);
+          renderGantt();
+        }
+      });
+
+      dlgClose.addEventListener('click', () => dialog.close());
+      dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+
+      ownerFilter.addEventListener('change', renderGantt);
+      statusFilter.addEventListener('change', renderGantt);
+
+      document.getElementById('zoomControls').addEventListener('click', e => {
+        const btn = e.target.closest('button[data-zoom]');
+        if (!btn) return;
+        currentZoom = btn.dataset.zoom;
+        document.querySelectorAll('#zoomControls button').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        renderGantt();
+      });
+
+      const expandAllBtn = document.getElementById('expandAllBtn');
+      expandAllBtn.addEventListener('click', () => {
+        if (expandedIds.size === TASKS.length) {
+          expandedIds.clear();
+          expandAllBtn.textContent = 'Desplegar commits';
+        } else {
+          TASKS.forEach(t => expandedIds.add(t.id));
+          expandAllBtn.textContent = 'Contraer commits';
+        }
+        renderGantt();
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        ownerFilter.value = 'all';
+        statusFilter.value = 'all';
+        currentZoom = 'week';
+        expandedIds.clear();
+        expandAllBtn.textContent = 'Desplegar commits';
+        document.querySelectorAll('#zoomControls button').forEach(b => b.classList.toggle('selected', b.dataset.zoom === 'week'));
+        renderGantt();
+      });
+
+      // Vista Actividades
+      function renderActivities(q = '') {
+        const term = q.trim().toLowerCase();
+        const items = TASKS.filter(t =>
+          !term || t.title.toLowerCase().includes(term) || t.desc.toLowerCase().includes(term)
+        );
+        document.getElementById('activityCards').innerHTML = items.map(t => `
+          <article class="activity-card">
+            <div class="activity-card-top">
+              <span style="color:var(--teal)">${t.id} · ${formatShortDate(t.start)} — ${formatShortDate(t.end)}</span>
+              <span style="color:var(--gold)">${t.commits.length} commits</span>
+            </div>
+            <h3>${t.title}</h3>
+            <p>${t.desc}</p>
+            <div class="mini-track"><div class="mini-fill" style="width:${t.progress}%;background:${t.status==='done'?'var(--teal)':'var(--gold)'}"></div></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font:10px var(--mono);color:var(--muted)">
+              <span>${t.ownersLabel}</span>
+              <button class="btn" type="button" onclick="document.querySelector('[data-view=gantt]').click()">Ver en Gantt ↗</button>
+            </div>
+          </article>
+        `).join('');
+      }
+
+      document.getElementById('activitySearch').addEventListener('input', e => renderActivities(e.target.value));
+
+      // Vista Historial GitHub
+      function renderGithubTable(repoVal = 'all') {
+        const rows = [];
+        TASKS.forEach(t => {
+          t.commits.forEach(c => {
+            if (repoVal === 'all' || c.repo === repoVal) {
+              rows.push({ ...c, phase: t.title });
+            }
+          });
+        });
+        rows.sort((a, b) => b.date.localeCompare(a.date));
+        document.getElementById('githubRows').innerHTML = rows.map(c => `
+          <tr>
+            <td style="font-family:var(--mono);font-size:11px;">${c.date}</td>
+            <td><span class="hash-pill">${c.hash}</span></td>
+            <td><span class="repo-pill">${c.repo}</span></td>
+            <td>${c.phase}</td>
+            <td>${c.author}</td>
+            <td>${c.msg}</td>
+          </tr>
+        `).join('');
+      }
+
+      document.getElementById('repoFilter').addEventListener('change', e => renderGithubTable(e.target.value));
+
+      // Vista Reportes
+      function renderReports() {
+        document.getElementById('ownerLoadChart').innerHTML = TEAM.map(m => {
+          const count = TASKS.filter(t => t.owners.some(o => o.name === m.name)).length;
+          return `
+            <div class="bar-row">
+              <span>${m.name}</span>
+              <div class="bar-track"><div class="bar-fill" style="width:${(count / 6) * 100}%;background:${m.color}"></div></div>
+              <b style="font:11px var(--mono);text-align:right">${count}</b>
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('commitsMemberChart').innerHTML = TEAM.map(m => `
+          <div class="bar-row">
+            <span>${m.name}</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${(m.commits / 26) * 100}%;background:${m.color}"></div></div>
+            <b style="font:11px var(--mono);text-align:right">${m.commits}</b>
+          </div>
+        `).join('');
+
+        document.getElementById('phaseProgressChart').innerHTML = TASKS.map(t => `
+          <div class="bar-row" style="grid-template-columns: 220px 1fr 42px;">
+            <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t.title}</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${t.progress}%;background:${t.status==='done'?'var(--teal)':'var(--gold)'}"></div></div>
+            <b style="font:11px var(--mono);text-align:right">${t.progress}%</b>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+      renderOverview();
+      renderGantt();
+      renderActivities();
+      renderGithubTable();
+      renderReports();
+    })();
+  </script>
+</body>
+</html>
