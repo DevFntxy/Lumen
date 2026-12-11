@@ -250,8 +250,8 @@ La solución está diseñada bajo una **arquitectura distribuida y desacoplada**
   <img src="./assets/modelos/diagramaArquitectura.png" alt="Diagrama de arquitectura de LUMEN" width="900" />
 </div>
 
-* **Diagrama de Arquitectura Interactivo (Figma / GitPages):** `[PENDIENTE: Insertar enlace al Diagrama de Arquitectura]`
-* **Registros de Decisión de Arquitectura (ADR):** `[PENDIENTE: Insertar enlace al PDF de ADRs en /docs]`
+* **Diagrama de Arquitectura (Vista en Alta Resolución):** [Ver Diagrama de Arquitectura](./assets/modelos/diagramaArquitectura.png)
+* **Registros de Decisión de Arquitectura (ADR):** [Consultar Registros ADR (PDF)](./docs/Registros%20de%20Decisión%20de%20Arquitectura%20LUMEN.pdf)
 
 ### Capas de la arquitectura
 
@@ -377,8 +377,8 @@ Esta sección concentra la documentación formal de inicio, gobernanza, presupue
 
 ### Documentos de Arranque y Gobernanza (PDF)
 * **Acta de Constitución del Proyecto (Project Charter):** [Consultar Acta de Constitución (PDF)](./docs/Acta_de_Constitucion_LUMEN%20(2).pdf)
-* **Estructura de Desglose de Trabajo (EDT):** `[PENDIENTE: Insertar enlace al PDF en /docs]`
-* **Presupuesto del Proyecto:** `[PENDIENTE: Insertar enlace al PDF en /docs]`
+* **Estructura de Desglose de Trabajo (EDT):** [Consultar Estructura de Desglose de Trabajo (PDF)](./docs/Estructura%20de%20Desglose%20de%20Trabajo%20LUMEN%20(1).pdf)
+* **Presupuesto y Modelo de Monetización:** [Consultar Presupuesto y Monetización (PDF)](./docs/Presupuesto%20y%20Modelo%20de%20Monetización%20LUMEN.pdf)
 * **Matriz RACI de Asignación de Roles:** [Consultar Matriz RACI (PDF)](./docs/Diagrama_Raci.pdf) · *(Versión web: [Ver Diagrama RACI Interactivo](https://devfntxy.github.io/Lumen/models/RACI/Diagrama-raci.html))*
 
 ### Diagrama de Workflow
@@ -464,7 +464,7 @@ Acceso directo al código fuente, documentación técnica y entregables ejecutab
 | **Prototipo del Videojuego** | `Unity 6` · `C#` · `FMOD` | [Ver Repositorio en GitHub](https://github.com/DiegoMiguel04/Lumen) |
 | **Código del API Backend** | `FastAPI` · `Python` · `Docker` | [Ver Código en Google Drive](https://drive.google.com/file/d/1Qg-jR5kNToDMQTiyrd9-18vE5ZkQ5_bV/view?usp=sharing) |
 | **Código de la PWA (Terminal Codex)** | `React` · `TypeScript/JS` | [Ver Repositorio en GitHub](https://github.com/DevFntxy/Lumen_mobile.git) |
-| **Código del Prototipo Móvil** | `Flutter` · `Dart` | [Ver Repositorio en GitHub](https://github.com/DevFntxy/Lumen_mobile.git) |
+| **Código y Demo del Prototipo Móvil** | `Flutter` · `Dart` · `Appetize.io` | [Ver Repositorio en GitHub](https://github.com/DevFntxy/Lumen_mobile.git) · [Probar Demo Interactivo (Appetize.io)](https://appetize.io/app/b_4soaoerqxbfbirux4rtux6e3qa) |
 
 <div align="right"><a href="#indice">Volver al índice</a></div>
 
@@ -488,8 +488,8 @@ Para validar el correcto funcionamiento, despliegue e integridad de **LUMEN**, l
 </div>
 
 ### Cierre del Proyecto
-* **Acta de Cierre de Proyecto:** `[PENDIENTE: Insertar enlace al PDF en /docs]`
-* **Evaluación Interna a los Miembros del Equipo:** `[PENDIENTE: Insertar enlace al PDF en /docs]`
+* **Acta de Cierre de Proyecto:** [Consultar Acta de Cierre (PDF)](./docs/Acta%20de%20Cierre%20del%20Proyecto%20LUMEN.pdf)
+* **Evaluación Interna a los Miembros del Equipo:** [Consultar Evaluación Interna (PDF)](./docs/Evaluación%20Interna%20del%20Equipo%20LUMEN.pdf)
 
 <a id="pitch"></a>
 ### Video Exposición de Proyectos (Pitch)
@@ -524,24 +524,22 @@ Para validar el correcto funcionamiento, despliegue e integridad de **LUMEN**, l
 
 ## 22. Matriz maestra de entregables
 
-> **Integrante / Responsable de entrega:** `Marco A. Ramírez` — **Matrícula:** `[INSERTAR MATRÍCULA]`
-
 ### Fase 1: Arranque del Proyecto
 | Entregable | Formato | Estatus | Enlace |
 | :--- | :---: | :---: | :--- |
 | **Business Model Canvas** | Figma / GitPages | Completado | [Ver Canvas Interactivo](https://devfntxy.github.io/Lumen/models/canvas/proyecto_lumen_business_model_canvas.html) |
 | **Acta de constitución de proyecto (Project Charter)** | PDF en GitHub | Completado | [Ver Acta de Constitución (PDF)](./docs/Acta_de_Constitucion_LUMEN%20(2).pdf) |
 | **Requerimientos de software** | PDF en GitHub | Completado | [Ver Requerimientos (PDF)](./docs/Requerimientos%20del%20Proyecto%20LUMEN.pdf) |
-| **Estructura de desglose de trabajo (EDT)** | PDF en GitHub | Pendiente | `[Insertar enlace PDF]` |
-| **Registros de Decisión de Arquitectura (ADR)** | PDF en GitHub | Pendiente | `[Insertar enlace PDF]` |
+| **Estructura de desglose de trabajo (EDT)** | PDF en GitHub | Completado | [Ver EDT (PDF)](./docs/Estructura%20de%20Desglose%20de%20Trabajo%20LUMEN%20(1).pdf) |
+| **Registros de Decisión de Arquitectura (ADR)** | PDF en GitHub | Completado | [Ver Registros ADR (PDF)](./docs/Registros%20de%20Decisión%20de%20Arquitectura%20LUMEN.pdf) |
 | **Historias de usuario y criterios de aceptación** | PDF en GitHub | Completado | [Ver Historias de Usuario (PDF)](./docs/Historias%20de%20Usuario%20LUMEN.pdf) |
-| **Presupuesto del proyecto** | PDF en GitHub | Pendiente | `[Insertar enlace PDF]` |
+| **Presupuesto del proyecto** | PDF en GitHub | Completado | [Ver Presupuesto (PDF)](./docs/Presupuesto%20y%20Modelo%20de%20Monetización%20LUMEN.pdf) |
 | **Matriz RACI de asignación de roles** | PDF en GitHub | Completado | [Ver Matriz RACI (PDF)](./docs/Diagrama_Raci.pdf) *(Web: [Ver RACI](https://devfntxy.github.io/Lumen/models/RACI/Diagrama-raci.html))* |
 
 ### Fase 2: Diseño y Desarrollo
 | Entregable | Formato | Estatus | Enlace |
 | :--- | :---: | :---: | :--- |
-| **Diagrama de Arquitectura** | Figma / GitPages | Pendiente | `[Insertar enlace Figma/GitPages]` |
+| **Diagrama de Arquitectura** | Imagen / GitHub | Completado | [Ver Diagrama de Arquitectura](./assets/modelos/diagramaArquitectura.png) |
 | **Diagrama de Roles de Usuario** | Figma / GitPages | Completado | [Ver Diagrama de Roles](https://devfntxy.github.io/Lumen/models/role/AFTERLIGHT%20%C2%B7%20Diagrama%20de%20roles%20y%20permisos.html) |
 | **Guía de Estilos Gráficos** | Figma / GitPages | Completado | [Ver Guía de Estilos en Figma](https://www.figma.com/design/vtcoMmHg65wQIZSU1R516C/Lumen-%E2%80%94-Gu%C3%ADa-de-estilo-visual?node-id=0-1&p=f&t=4lw4SGQIK2yMMuSV-0) |
 | **Sketches** | Figma / GitPages | Completado | [Ver Sketches](https://devfntxy.github.io/Lumen/models/diagrama%20de%20frecuencia/DiagramaDeSketchesLumen.html) |
@@ -550,7 +548,7 @@ Para validar el correcto funcionamiento, despliegue e integridad de **LUMEN**, l
 | **Prototipo Interactivo de Figma** | Figma / GitPages | Completado | [Ver Prototipo en Figma](https://www.figma.com/design/vtcoMmHg65wQIZSU1R516C/Lumen-%E2%80%94-Gu%C3%ADa-de-estilo-visual?node-id=0-1&p=f&t=4lw4SGQIK2yMMuSV-0) |
 | **Plan, Casos e Informe de Ejecución de Pruebas** | PDF en GitHub | Completado | [Ver Ficha Técnica (PDF)](./docs/Ficha-tecnica-DevOps-Dimatrek-Services.pdf) · [Ver Presentación (PDF)](./docs/LUMEN-liberacion-despliegue-y-pruebas.pdf) |
 | **Código del API (FastAPI / NodeJS)** | Código / Drive | Completado | [Ver Código del API](https://drive.google.com/file/d/1Qg-jR5kNToDMQTiyrd9-18vE5ZkQ5_bV/view?usp=sharing) |
-| **Código del Prototipo Móvil (Flutter)** | Repositorio GitHub | Completado | [Ver Repositorio Móvil](https://github.com/DevFntxy/Lumen_mobile.git) |
+| **Código y Demo del Prototipo Móvil (Flutter)** | GitHub / Appetize | Completado | [Ver Repositorio Móvil](https://github.com/DevFntxy/Lumen_mobile.git) · [Probar Demo en Appetize.io](https://appetize.io/app/b_4soaoerqxbfbirux4rtux6e3qa) |
 | **Código de la PWA (React)** | Repositorio GitHub | Completado | [Ver Repositorio PWA](https://github.com/DevFntxy/Lumen_mobile.git) |
 | **Prototipo del Videojuego (*)** | Repositorio GitHub | Completado | [Ver Repositorio Videojuego](https://github.com/DiegoMiguel04/Lumen) |
 
@@ -563,8 +561,8 @@ Para validar el correcto funcionamiento, despliegue e integridad de **LUMEN**, l
 ### Fase 4: Cierre del Proyecto y Exposición
 | Entregable | Formato | Estatus | Enlace |
 | :--- | :---: | :---: | :--- |
-| **Acta de cierre de proyecto** | PDF en GitHub | Pendiente | `[Insertar enlace PDF]` |
-| **Evaluación Interna a los miembros del Equipo** | PDF en GitHub | Pendiente | `[Insertar enlace PDF]` |
+| **Acta de cierre de proyecto** | PDF en GitHub | Completado | [Ver Acta de Cierre (PDF)](./docs/Acta%20de%20Cierre%20del%20Proyecto%20LUMEN.pdf) |
+| **Evaluación Interna a los miembros del Equipo** | PDF en GitHub | Completado | [Ver Evaluación Interna (PDF)](./docs/Evaluación%20Interna%20del%20Equipo%20LUMEN.pdf) |
 | **Pitch (Exposición de Proyectos)** | YouTube Público | Completado | [Ver Video Pitch en YouTube](https://www.youtube.com/watch?v=AexzKiWid9g) |
 
 ---
